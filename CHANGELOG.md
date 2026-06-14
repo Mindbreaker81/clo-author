@@ -4,6 +4,28 @@ All notable changes to the Clo-Author are documented here.
 
 ---
 
+## [opencode-fork] — 2026-06
+
+### Added — native opencode support
+- `opencode.json` — project config; no model hardcoded, inherits from user's global opencode config
+- `.opencode/agents/` — 18 agents in opencode Markdown format (workers = full access, critics = `edit: deny / bash: deny`)
+- `.opencode/commands/` — 11 slash commands (`/discover`, `/strategize`, `/analyze`, `/write`, `/review`, `/revise`, `/talk`, `/submit`, `/systematic-review`, `/new-project`, `/tools`)
+- `scripts/sync_opencode.sh` — regenerates `.opencode/agents/` from `.claude/agents/` (source of truth)
+- `LICENSE` — MIT, preserving full attribution chain
+- `AGENTS.md` — dual-tool → triple-tool table; quick start per tool; known limitations table
+
+### Fixed
+- `AGENTS.md` — corrected weighted component percentages to match `.claude/rules/quality.md`
+- `opencode.json` — removed `//`-style comment keys (invalid in opencode v1.14.31 schema validation)
+- permission config — added `git status *` to cover `git status` with flags
+
+### Notes
+- Tested with opencode v1.14.31: 18 project agents load without errors, slash commands route correctly
+- Hooks are Claude Code-only; opencode has no hook system (documented in AGENTS.md)
+- opencode auto-discovers skills from `.claude/skills/` — no duplication needed
+
+---
+
 ## [3.1.1] — 2026-03-24
 
 ### Output Organization

@@ -1,0 +1,35 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+
+  "instructions": [
+    "CLAUDE.md",
+    ".claude/rules/*.md"
+  ],
+
+  "permission": {
+    "bash": {
+      "*": "ask",
+      "git status": "allow",
+      "git status *": "allow",
+      "git log *": "allow",
+      "git diff *": "allow",
+      "git show *": "allow",
+      "ls *": "allow",
+      "find *": "allow",
+      "grep *": "allow",
+      "rg *": "allow",
+      "xelatex *": "allow",
+      "biber *": "allow",
+      "quarto render *": "allow",
+      "python3 scripts/*": "allow",
+      "Rscript scripts/*": "allow",
+      "bash scripts/sync_opencode.sh*": "allow",
+      "bash scripts/sync_codex.sh*": "allow",
+      "rm *": "deny",
+      "rm -rf *": "deny"
+    },
+    "edit": "allow",
+    "webfetch": "allow",
+    "websearch": "allow"
+  }
+}

@@ -29,6 +29,16 @@ cd clo-author
 codex
 ```
 
+### With opencode (75+ providers, including free local models)
+
+```bash
+gh repo clone Mindbreaker81/clo-author
+cd clo-author
+opencode
+```
+
+opencode uses whatever model you have configured globally (`~/.config/opencode/opencode.json`). Run `opencode auth login` to add a provider, then `opencode models` to see available model IDs. To override the model for this project only, add a `"model"` line to `opencode.json`.
+
 Then paste a prompt like:
 
 > I am starting a new clinical research project in pulmonary medicine on **[YOUR TOPIC]**.

@@ -122,19 +122,40 @@ Peer review uses `editor`, `domain-referee`, and `methods-referee` agents.
 4. **Spec-then-plan** -- for complex tasks (>1 hour or >3 files), run requirements spec before planning.
 5. **Memory persistence** -- corrections go in `MEMORY.md` as `[LEARN:category]` entries.
 
-## Dual-Tool Support
+## Triple-Tool Support
 
-This repository supports both **Claude Code** (Anthropic) and **OpenAI Codex**.
+This repository supports **Claude Code** (Anthropic), **OpenAI Codex**, and **opencode**.
 
-| Tool | Config Dir | Agent Format | Skill Dir |
-|------|-----------|-------------|-----------|
-| Claude Code | `.claude/` | YAML frontmatter `.md` | `.claude/skills/` |
-| OpenAI Codex | `.codex/` | TOML `.toml` | `.agents/skills/` (symlinks) |
+| Tool | Config Dir | Agent Format | Slash Commands | Skill Dir |
+|------|-----------|-------------|----------------|-----------|
+| Claude Code | `.claude/` | YAML frontmatter `.md` | `.claude/skills/*/SKILL.md` | `.claude/skills/` |
+| OpenAI Codex | `.codex/` | TOML `.toml` | `.agents/skills/*/SKILL.md` (symlinks) | `.agents/skills/` |
+| opencode | `.opencode/` | YAML frontmatter `.md` | `.opencode/commands/*.md` | `.claude/skills/` (auto-discovered) |
 
-**Source of truth:** `.claude/` directory. Run `scripts/sync_codex.sh` after modifying agents or skills to regenerate Codex infrastructure.
+**Source of truth:** `.claude/` directory.
 
-### Protected Files (applies to both tools)
+- After modifying agents in `.claude/agents/`, run `scripts/sync_codex.sh` to regenerate Codex infrastructure.
+- After modifying agents in `.claude/agents/`, run `scripts/sync_opencode.sh` to regenerate `.opencode/agents/`.
+- The `.opencode/commands/` directory is maintained manually.
+
+### Quick Start
+
+**Claude Code:** `gh repo clone Mindbreaker81/clo-author && cd clo-author && claude`
+
+**OpenAI Codex:** `gh repo clone Mindbreaker81/clo-author && cd clo-author && codex`
+
+**opencode:** `gh repo clone Mindbreaker81/clo-author && cd clo-author && opencode`
+
+### Known Limitations per Tool
+
+| Feature | Claude Code | OpenAI Codex | opencode |
+|---------|-------------|--------------|---------|
+| Hooks (pre-compact, protect-files) | Full | Partial | Not supported |
+| AI providers | Anthropic only | OpenAI only | 75+ providers |
+| Model selection | Per-tool settings | Per-tool settings | Inherits from global `~/.config/opencode/opencode.json` |
+
+### Protected Files (applies to all tools)
 
 Do NOT modify without explicit user approval:
-- `.claude/settings.json` / `.codex/config.toml`
+- `.claude/settings.json` / `.codex/config.toml` / `opencode.json`
 - `strategy-memo-*.md`, `referee-report-*.md`, `quality-score-*.json`

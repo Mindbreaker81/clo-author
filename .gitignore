@@ -41,6 +41,19 @@ Thumbs.db
 .claude/settings.local.json
 .claude/state/
 
+# OpenAI Codex local files
+.codex/state/
+
+# opencode local plugin cache (auto-installed when opencode starts)
+.opencode/node_modules/
+.opencode/package.json
+.opencode/package-lock.json
+.opencode/bun.lock
+
+# Local opencode overrides (not shared)
+opencode.local.json
+.opencode/auth.json
+
 # IDE
 .vscode/
 .idea/

@@ -34,6 +34,7 @@
 [YOUR-PROJECT]/
 ├── CLAUDE.md                    # This file
 ├── .claude/                     # Claude Code infrastructure (source of truth)
+├── .opencode/                   # opencode infrastructure (derived)
 ├── .codex/                      # OpenAI Codex infrastructure (derived)
 ├── .agents/                     # Shared skills (symlinks to .claude/skills/)
 ├── Bibliography_base.bib        # Centralized bibliography
@@ -135,4 +136,5 @@ Output organization: by-script
 | Talk | `paper/talks/full_talk.tex` | smoke-test fixture | Minimal Beamer deck kept to validate talk compilation |
 | Quarto Talk | `paper/quarto/full_talk.qmd` | smoke-test fixture | Minimal RevealJS deck kept to validate Quarto rendering |
 | Codex Support | `.codex/`, `.agents/` | implemented | Dual-tool infrastructure; run `scripts/sync_codex.sh` after agent changes |
+| opencode Support | `.opencode/`, `opencode.json` | implemented | 18 agents + 11 commands; run `scripts/sync_opencode.sh` after agent changes |
 </coding_guidelines>
