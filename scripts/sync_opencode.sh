@@ -55,10 +55,12 @@ convert_agent() {
     permission_block=$'permission:\n  edit: deny\n  bash: deny\n'
   fi
 
-  # Note: agents intentionally do NOT specify a model — they inherit from
-  # the global `model` field in opencode.json so users can switch the entire
-  # framework to any provider (Anthropic / OpenAI / OpenRouter / Ollama / etc)
-  # by editing a single value.
+  # Note: agents intentionally do NOT specify a model. The project opencode.json
+  # also sets no `model`, so opencode falls back to the user's global config
+  # (~/.config/opencode/opencode.json). This keeps the framework provider-agnostic:
+  # each user runs it with whatever provider they configured (Anthropic / OpenAI /
+  # OpenRouter / Ollama / etc) without editing the repo. To pin a model for this
+  # project only, add a `model` field to opencode.json.
   local output="---
 name: ${name}
 description: ${description}

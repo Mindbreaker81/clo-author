@@ -184,6 +184,7 @@ Every creator has a paired critic.
 - `/discover`
 - `/strategize`
 - `/analyze`
+- `/systematic-review`
 - `/write`
 - `/review`
 - `/revise`

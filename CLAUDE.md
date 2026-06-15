@@ -99,6 +99,7 @@ See `quality.md` for weighted aggregation and medical checks.
 | `/discover [mode] [topic]` | Discovery: interview, literature, data, ideation |
 | `/strategize [question]` | Study design, protocol, or registration plan |
 | `/analyze [dataset]` | End-to-end clinical or observational analysis |
+| `/systematic-review [topic]` | Search strategy, screening, extraction grid, PRISMA-aligned outputs |
 | `/write [section]` | Draft manuscript sections + humanizer pass |
 | `/review [file/--flag]` | Quality reviews (paper, code, peer, reporting) |
 | `/revise [report]` | Route referee comments and revision cycle |
