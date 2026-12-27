@@ -1,4 +1,4 @@
-# CLAUDE.MD -- Empirical Economics Research with Claude Code
+# CLAUDE.MD -- Pulmonary Medicine Research with Claude Code and Codex
 
 <!-- HOW TO USE: Replace [BRACKETED PLACEHOLDERS] with your project info.
      Customize Beamer environments for your talk preamble.
@@ -7,10 +7,19 @@
 
 **Project:** [YOUR PROJECT NAME]
 **Institution:** [YOUR INSTITUTION]
-**Field:** [YOUR FIELD — Economics by default. Can be adapted to Finance, Accounting, Marketing, etc.]
+**Field:** Pulmonary medicine and interventional pulmonology
 **Branch:** main
 
 ---
+
+## Clinical research in version 26.09
+
+Use the pulmonary medicine defaults in `.claude/references/domain-profile.md`,
+`journal-profiles.md` and `reporting-guidelines.md`. Use the clinical checklists
+under `.claude/references/medical/` for the corresponding roles and commands.
+Apply the current orchestration, scoring and submission checks in `.claude/rules/`.
+Economics examples in the upstream guide illustrate the workflow only.
+For evidence synthesis use the `systematic-review` skill.
 
 ## Core Principles
 

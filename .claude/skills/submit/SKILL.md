@@ -5,6 +5,10 @@ argument-hint: "[mode: target | package | audit | final] [journal name (optional
 allowed-tools: Read,Grep,Glob,Write,Bash,Agent,Task
 ---
 
+**Clinical research.** Read `.claude/references/medical/skills/submit.md` for this role's clinical requirements.
+Use those requirements for study design, terminology and reporting wherever
+economics examples differ. Keep the 26.09 workflow, file paths, checks and output formats below.
+
 # Submit
 
 Submission pipeline with four modes covering journal selection through final verification.

@@ -5,6 +5,10 @@ argument-hint: "[mode: strategy | pap | pap interactive | theory] [research ques
 allowed-tools: Read,Grep,Glob,Write,Agent,Task
 ---
 
+**Clinical research.** Read `.claude/references/medical/skills/strategize.md` for this role's clinical requirements.
+Use those requirements for study design, terminology and reporting wherever
+economics examples differ. Keep the 26.09 workflow, file paths, checks and output formats below.
+
 # Strategize
 
 Design an identification strategy, pre-analysis plan, or formal theory section by dispatching the appropriate creator (**Strategist** or **Theorist**) and its paired critic.

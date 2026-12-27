@@ -5,6 +5,10 @@ argument-hint: "[mode: create | audit | compile] [format: job-market | seminar |
 allowed-tools: Read,Grep,Glob,Write,Edit,Agent,Task,Bash
 ---
 
+**Clinical research.** Read `.claude/references/medical/skills/talk.md` for this role's clinical requirements.
+Use those requirements for study design, terminology and reporting wherever
+economics examples differ. Keep the 26.09 workflow, file paths, checks and output formats below.
+
 # Talk
 
 Create, audit, or compile presentations (Beamer or Quarto RevealJS).

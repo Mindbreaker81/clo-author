@@ -1,3 +1,8 @@
+
+**Clinical research.** Read `.claude/references/medical/rules/meta-governance.md` for this role's clinical requirements.
+Use those requirements for study design, terminology and reporting wherever
+economics examples differ. Keep the 26.09 workflow, file paths, checks and output formats below.
+
 # Meta-Governance: This Repository's Dual Nature
 
 This repository is both a working project and a public template for empirical economics research. It can be adapted to adjacent fields (finance, accounting, marketing, management) by customizing the domain profile and journal profiles.

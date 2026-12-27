@@ -5,6 +5,10 @@ argument-hint: "[section or mode: intro | strategy | results | conclusion | abst
 allowed-tools: Read,Grep,Glob,Write,Edit,Agent,Task
 ---
 
+**Clinical research.** Read `.claude/references/medical/skills/write.md` for this role's clinical requirements.
+Use those requirements for study design, terminology and reporting wherever
+economics examples differ. Keep the 26.09 workflow, file paths, checks and output formats below.
+
 # Write
 
 Draft paper sections, apply a cleanup pass, or extract a personal style guide from prior papers by dispatching the **Writer** agent.

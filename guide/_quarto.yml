@@ -7,6 +7,8 @@ website:
   favicon: favicon.svg
   navbar:
     left:
+      - text: "Clinical research"
+        href: clinical.qmd
       - text: "Quick Start"
         href: index.qmd
       - text: "User Guide"
@@ -27,7 +29,7 @@ website:
         href: changelog.qmd
     right:
       - icon: github
-        href: https://github.com/hugosantanna/clo-author
+        href: https://github.com/Mindbreaker81/clo-author
   page-footer:
     center: "Built with [Quarto](https://quarto.org)"
 

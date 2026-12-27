@@ -5,6 +5,10 @@ argument-hint: "[mode: interview | lit | data | ideate] [topic or query]"
 allowed-tools: Read,Grep,Glob,Write,Edit,WebSearch,WebFetch,Agent,Task
 ---
 
+**Clinical research.** Read `.claude/references/medical/skills/discover.md` for this role's clinical requirements.
+Use those requirements for study design, terminology and reporting wherever
+economics examples differ. Keep the 26.09 workflow, file paths, checks and output formats below.
+
 # Discover
 
 Launch the Discovery phase of research. Routes to the appropriate agents based on the mode specified.

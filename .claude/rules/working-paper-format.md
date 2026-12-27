@@ -4,6 +4,10 @@ paths:
   - "**/*.tex"
 ---
 
+**Clinical research.** Read `.claude/references/medical/rules/working-paper-format.md` for this role's clinical requirements.
+Use those requirements for study design, terminology and reporting wherever
+economics examples differ. Keep the 26.09 workflow, file paths, checks and output formats below.
+
 # Working Paper Format Standard
 
 All LaTeX papers generated or reviewed by this system must conform to the standard economics working paper format. This rule applies to the writer, writer-critic, and verifier agents.

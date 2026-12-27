@@ -1,3 +1,8 @@
+
+**Clinical research.** Read `.claude/references/medical/rules/quality.md` for this role's clinical requirements.
+Use those requirements for study design, terminology and reporting wherever
+economics examples differ. Keep the 26.09 workflow, file paths, checks and output formats below.
+
 # Quality: Scoring, Thresholds, and Severity
 
 ---

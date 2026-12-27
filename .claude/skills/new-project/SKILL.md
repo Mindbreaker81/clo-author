@@ -6,6 +6,10 @@ argument-hint: "[research topic or 'interactive' for guided start]"
 allowed-tools: Read,Grep,Glob,Write,Edit,Bash,Agent,Task,WebSearch,WebFetch
 ---
 
+**Clinical research.** Read `.claude/references/medical/skills/new-project.md` for this role's clinical requirements.
+Use those requirements for study design, terminology and reporting wherever
+economics examples differ. Keep the 26.09 workflow, file paths, checks and output formats below.
+
 # New Project
 
 Launch a full research pipeline from idea to paper, orchestrated through the dependency graph.

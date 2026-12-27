@@ -6,6 +6,10 @@ allowed-tools: Read,Grep,Glob,Write,Bash,Agent,Task
 disallowed-tools: Edit
 ---
 
+**Clinical research.** Read `.claude/references/medical/skills/review.md` for this role's clinical requirements.
+Use those requirements for study design, terminology and reporting wherever
+economics examples differ. Keep the 26.09 workflow, file paths, checks and output formats below.
+
 # Review
 
 Unified review command that routes to the appropriate critic agents based on the target and flags.
