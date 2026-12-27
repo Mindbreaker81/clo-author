@@ -1,9 +1,13 @@
 ---
 name: revise
-description: R&R cycle — classify referee comments and route to appropriate agents.
+description: "Clinical revise. Map reviewer requests to manuscript changes and revalidate the evidence checklist after edits."
 argument-hint: "[referee-report file path] [paper path (optional)]"
 allowed-tools: Read,Grep,Glob,Write,Edit,Agent,Task
 ---
+
+**Clinical scope.** Map reviewer requests to manuscript changes and revalidate the evidence checklist after edits.
+
+Read `.claude/references/clinical-workflow.md`. Follow the clinical design first. Use specialized methods below only when justified by the protocol. Preserve the 26.09 file paths, output formats and gates.
 
 # Revise
 

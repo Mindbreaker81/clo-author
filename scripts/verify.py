@@ -274,8 +274,22 @@ def check_crossref(root: Path, idx: Optional[pc.Index], scripts: List[Path]) -> 
         if e.resolve() not in referenced:
             r.fail(f"{rel} is never used by the paper (orphan output)")
         if script_for(e, root, scripts) is None:
+            import clinical
+            if clinical.narrative(root):
+                ledger = (root / "quality_reports/synthesis.md").read_text()
+                if str(rel) in ledger.splitlines():
+                    continue
             r.fail(f"{rel} cannot be traced to a script (no script folder matches and no script names {e.name})")
     return r
+
+
+def check_clinical(root: Path) -> Result:
+    from clinical import evaluate
+
+    result = Result(12, "Clinical reporting evidence")
+    for problem in evaluate(root):
+        result.fail(problem)
+    return result
 
 
 def check_understanding(root: Path) -> Result:
@@ -324,7 +338,7 @@ def main(argv=None) -> int:
     if args.mode == "submission":
         inv, master = check_inventory(root, scripts)
         results += [inv, check_dependencies(root, scripts), check_master_run(root, master, args.run_master),
-                    check_crossref(root, idx, scripts), check_understanding(root)]
+                    check_crossref(root, idx, scripts), check_understanding(root), check_clinical(root)]
     if args.json:
         print(json.dumps({"mode": args.mode, "checks": [r.to_dict() for r in results]}, indent=2))
     else:

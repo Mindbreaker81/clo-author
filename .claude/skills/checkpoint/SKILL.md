@@ -1,15 +1,13 @@
 ---
 name: checkpoint
-description: >
-  Session handoff — persists what happened in the current session to memory,
-  SESSION_REPORT.md, and the research journal. Use when wrapping up a work session,
-  before `/compact`, or when the user says "checkpoint", "save progress", "sync",
-  "wrap up", "log this", or "handoff". Optionally pushes to Obsidian if the user
-  has configured `.claude/state/obsidian-config.md`. Does NOT run briefings,
-  calendar, or mail. Just gather, confirm, save.
+description: "Clinical checkpoint. Record the design, protocol version and unresolved discrepancies without participant details."
 argument-hint: "[--auto | --memory-only | --scaffold-only | --dry-run]"
 allowed-tools: Read,Grep,Glob,Write,Edit,Bash
 ---
+
+**Clinical scope.** Record the design, protocol version and unresolved discrepancies without participant details.
+
+Read `.claude/references/clinical-workflow.md`. Follow the clinical design first. Use specialized methods below only when justified by the protocol. Preserve the 26.09 file paths, output formats and gates.
 
 # Checkpoint: Session Handoff
 

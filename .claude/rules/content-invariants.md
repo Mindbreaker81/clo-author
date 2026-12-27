@@ -12,11 +12,11 @@ These are non-negotiable. Every agent checks against them. Violations are deduct
 
 **INV-3.** No `\hline` — use `\toprule`, `\midrule`, `\bottomrule` (booktabs). No vertical rules.
 
-**INV-4.** Significance stars follow the journal profile. AEA journals: no stars, report standard errors and use confidence intervals. Default: stars with note defining thresholds.
+**INV-4.** Follow the journal profile for significance notation. Prefer estimates with confidence intervals.
 
-**INV-5.** Abstract is 150 words or fewer.
+**INV-5.** Abstract is 300 words or fewer.
 
-**INV-6.** JEL codes and keywords present after the abstract.
+**INV-6.** Journal-required keywords present after the abstract.
 
 **INV-7.** Notation is consistent across all sections — the same symbol means the same thing everywhere. Different concepts get different symbols.
 
@@ -34,7 +34,7 @@ These are non-negotiable. Every agent checks against them. Violations are deduct
 
 **INV-23.** Tables and figures are collected in dedicated TABLES and FIGURES blocks at the **end of `main.tex`** (after the bibliography), never inline. Section files (`sections/*.tex`) contain prose and `\cref{}` only — no `\begin{table}`/`\begin{figure}`. Per `.claude/rules/paper-organization.md`.
 
-**INV-24.** Table 1 is the pre-treatment characteristics table: two group columns (treated vs. control), grouped into thematic panels, with unit counts at the bottom. **No difference column, no SD column, no p-value column.**
+**INV-24.** Table 1 follows the study design. Randomized baseline characteristics are descriptive by arm without a p-value column.
 
 **INV-25.** Tables use the canonical `threeparttable` wrapper with exhaustive notes (sample, variable definitions, specification columns, SE clustering, stars); figures use the `subcaption` multi-panel wrapper with the overall `\caption{}` on top. Templates in `.claude/rules/paper-organization.md`.
 

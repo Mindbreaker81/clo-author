@@ -4,17 +4,7 @@
 
 ### Weighted Aggregation
 
-The overall project score that gates submission is the weighted aggregate below:
-
-| Component | Weight | Source Agent |
-|-----------|--------|-------------|
-| Literature coverage | 15% | librarian-critic |
-| Data quality | 15% | explorer-critic |
-| Study design validity | 25% | strategist-critic |
-| Code quality | 10% | coder-critic |
-| Paper quality | 25% | Average of domain-referee + methods-referee |
-| Manuscript polish | 5% | writer-critic |
-| Replication / submission readiness | 5% | verifier |
+Use scripts/score.py and the weights in .claude/skills/new-project/config/quality-gates.json. Study design and risk of bias use the identification key.
 
 ### Minimum Per Component
 
@@ -31,7 +21,7 @@ No component can be below 80 for submission.
 
 ### When Components Are Missing
 
-If a component has not been scored, exclude it and renormalize the remaining weights.
+Renormalize scored weights for progress reports. Submission requires all applicable components.
 
 ---
 

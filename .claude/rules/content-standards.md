@@ -270,7 +270,7 @@ Observations            &  10,000 &  10,000 &  10,000 &  10,000 \\
 - Panel labels in italics, left-aligned, spanning all columns
 - Controls/FE/Observations rows appear once at the bottom (shared across panels)
 
-**Appendix balance tests** (not Table 1, which has only treated and control columns — INV-24):
+**Appendix balance tests** (when justified by design):
 ```
 \toprule
 Variable                &  Treatment &  Control &  Difference &  SE     &  p-value \\

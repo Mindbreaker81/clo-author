@@ -1,9 +1,13 @@
 ---
 name: explain
-description: Build understanding of analysis code an agent wrote — delta-explainer, 5-question quiz with separate answer key, optional interactive micro-world. Dispatches the explainer agent. Run it before you take a result to a coauthor, a seminar, or a referee.
+description: "Clinical explain. Trace an endpoint to its denominator and test understanding of missingness and bias."
 argument-hint: "[script path or 'all'] Options: --quiz | --grade | --microworld | --status"
 allowed-tools: Read,Grep,Glob,Write,Edit,Bash,Agent,Task
 ---
+
+**Clinical scope.** Trace an endpoint to its denominator and test understanding of missingness and bias.
+
+Read `.claude/references/clinical-workflow.md`. Follow the clinical design first. Use specialized methods below only when justified by the protocol. Preserve the 26.09 file paths, output formats and gates.
 
 # Explain
 

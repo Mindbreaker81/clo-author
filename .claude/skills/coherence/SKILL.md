@@ -1,16 +1,13 @@
 ---
 name: coherence
-description: >
-  Catch internal inconsistencies in a paper and propose concrete fixes. Checks
-  cross-references, citation keys, claim numbers against the tables they cite,
-  derived arithmetic, and notation. Two layers — a deterministic parser that
-  produces verifiable findings, and an optional reasoning pass for what parsing
-  cannot reach. This is the verifier, not the referee: it answers "is the paper
-  internally sound", never "is the paper any good". Use before every commit, and
-  always before submission.
+description: "Clinical coherence. Reconcile counts across participants, procedures and lesions, including unverified and indeterminate cases."
 argument-hint: "[file path] Options: --deep, --fix, --strict, --json"
 allowed-tools: Read,Grep,Glob,Bash,Agent,Task,Write
 ---
+
+**Clinical scope.** Reconcile counts across participants, procedures and lesions, including unverified and indeterminate cases.
+
+Read `.claude/references/clinical-workflow.md`. Follow the clinical design first. Use specialized methods below only when justified by the protocol. Preserve the 26.09 file paths, output formats and gates.
 
 # Coherence
 
@@ -66,8 +63,8 @@ Standard library only, no dependencies, exits 1 when a blocking finding exists.
 | `table-file-wrapped` | minor | A table body carries its own float/caption (INV-13) |
 | `float-in-section` | minor | A float is declared in a section file (INV-23) |
 | `duplicate-macro` | minor | A macro is defined twice — silent notation drift (INV-7) |
-| `abstract-too-long` | major | Abstract over 150 words (INV-5; `--abstract-limit N` for a journal's own limit) |
-| `table1-extra-columns` | major | Table 1 has difference, SD, or p-value columns, or more than two value columns (INV-24) |
+| `abstract-too-long` | major | Abstract over 300 words (INV-5; `--abstract-limit N` for a journal's own limit) |
+| `table1-extra-columns` | major | Randomized baseline Table 1 includes a p-value (INV-24) |
 
 Enforces **INV-5, INV-7, INV-11, INV-13, INV-23, INV-24**.
 

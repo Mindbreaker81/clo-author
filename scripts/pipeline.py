@@ -132,6 +132,10 @@ def exists(ctx: Context, rel: str) -> bool:
 
 def eval_clause(ctx: Context, text: str) -> Tuple[str, str]:
     t = text.strip()
+    if t in ("coder-critic score >= 80", "`paper/tables/` contains `.tex` files"):
+        import clinical
+        if ctx.script is None and clinical.narrative(ctx.root):
+            return PASS, "manual review with documented synthesis ledger"
 
     m = re.match(r"^([a-z-]+?)\s+score\s*>=\s*(\d+)", t)
     if m:

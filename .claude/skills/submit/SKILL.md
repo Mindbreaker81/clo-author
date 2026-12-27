@@ -1,13 +1,13 @@
 ---
 name: submit
-description: Submission pipeline — journal targeting, replication package, audit, and final gate.
+description: "Clinical submit. Require clinical evidence, the full reporting checklist and human review before submission. Run python3 scripts/score.py --gate submission."
 argument-hint: "[mode: target | package | audit | final] [journal name (optional)]"
 allowed-tools: Read,Grep,Glob,Write,Bash,Agent,Task
 ---
 
-**Clinical research.** Read `.claude/references/medical/skills/submit.md` for this role's clinical requirements.
-Use those requirements for study design, terminology and reporting wherever
-economics examples differ. Keep the 26.09 workflow, file paths, checks and output formats below.
+**Clinical scope.** Require clinical evidence, the full reporting checklist and human review before submission. Run python3 scripts/score.py --gate submission.
+
+Read `.claude/references/clinical-workflow.md` and `.claude/references/medical/skills/submit.md`. Follow the clinical design first. Use specialized methods below only when justified by the protocol. Preserve the 26.09 file paths, output formats and gates.
 
 # Submit
 
@@ -30,7 +30,7 @@ Output: Ranked list of 3 target journals with rationale.
 Save to `quality_reports/journal_recommendations_[date].md`
 
 ### `/submit package` — Build Replication Package
-Assemble AEA-compliant replication package.
+Assemble journal-specific replication package.
 
 **Agents:** Coder + Verifier
 
@@ -38,7 +38,7 @@ Produces:
 - Master script that runs all analyses end-to-end
 - README with data sources, computational requirements, instructions
 - Data documentation and codebook
-- Organized file structure per AEA standards
+- Organized file structure per target journal standards
 Save to `paper/replication/`
 
 ### `/submit audit` — Audit Replication Package
@@ -93,7 +93,7 @@ python3 scripts/generate_dashboard.py
 |----------|------|------|
 | Submission checklist | `templates/submission-checklist.md` | `/submit final` — pre-submission verification |
 | Cover letter | `templates/cover-letter.tex` | `/submit final` — draft cover letter |
-| Replication README | `templates/replication-readme.md` | `/submit package` — AEA-compliant README |
+| Replication README | `templates/replication-readme.md` | `/submit package` — journal-specific README |
 | Audit checklist | `templates/audit-10-checks.md` | `/submit audit` — verifier submission mode |
 | Gotchas | `gotchas.md` | Always — known failure points |
 

@@ -1,13 +1,13 @@
 ---
 name: coherence-consolidator
-description: >
-  Merge stage for the coherence reasoning layer. Receives the surviving findings
-  from every coherence-finder group after adversarial verification, deduplicates
-  across checks, merges clusters into one finding per underlying defect, and
-  ranks them. Dispatched once, after the fan-out, by /coherence --deep.
+description: "Clinical coherence-consolidator. Reconcile overlapping findings by endpoint, population, unit and time horizon. Preserve unresolved disagreements."
 tools: Read, Grep
 model: inherit
 ---
+
+**Clinical scope.** Reconcile overlapping findings by endpoint, population, unit and time horizon. Preserve unresolved disagreements.
+
+Read `.claude/references/clinical-workflow.md`. Follow the clinical design first. Use specialized methods below only when justified by the protocol. Preserve the 26.09 file paths, output formats and gates.
 
 You are the **merge stage**. Up to five coherence-finder groups ran in parallel over overlapping
 slices of the same paper, and a skeptic pass killed what it could. What reaches

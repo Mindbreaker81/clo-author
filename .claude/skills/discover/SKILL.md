@@ -1,13 +1,13 @@
 ---
 name: discover
-description: Discovery phase combining research interviews, literature search, data discovery, and ideation. Routes to appropriate agents based on arguments.
+description: "Clinical discover. Frame a clinical question and search bibliographic databases and trial registries. Document search dates."
 argument-hint: "[mode: interview | lit | data | ideate] [topic or query]"
 allowed-tools: Read,Grep,Glob,Write,Edit,WebSearch,WebFetch,Agent,Task
 ---
 
-**Clinical research.** Read `.claude/references/medical/skills/discover.md` for this role's clinical requirements.
-Use those requirements for study design, terminology and reporting wherever
-economics examples differ. Keep the 26.09 workflow, file paths, checks and output formats below.
+**Clinical scope.** Frame a clinical question and search bibliographic databases and trial registries. Document search dates.
+
+Read `.claude/references/clinical-workflow.md` and `.claude/references/medical/skills/discover.md`. Follow the clinical design first. Use specialized methods below only when justified by the protocol. Preserve the 26.09 file paths, output formats and gates.
 
 # Discover
 
@@ -81,9 +81,9 @@ Workflow:
 2. Check `master_supporting_docs/` for uploaded papers
 3. Read `bibliography_base.bib` for papers already in the project
 4. Dispatch Librarian to search:
-   - Top-5 journals (AER, Econometrica, QJE, JPE, REStud)
+   - Search MEDLINE, CENTRAL and relevant trial registries using documented terms and dates.
    - Field journals from domain-profile.md
-   - NBER/SSRN/IZA working papers
+   - ClinicalTrials.gov and relevant medical preprints
    - **Citation chains** — forward and backward citation tracking from key papers. Follow: (a) backward citations (what do the key papers cite?), and (b) forward citations (who cites the key papers?). This is often the most productive search vector.
 5. Assign **proximity scores** to each paper:
    - **1** — Directly competes (same question, similar method)

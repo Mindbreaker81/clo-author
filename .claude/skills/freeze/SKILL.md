@@ -1,8 +1,12 @@
 ---
 name: freeze
-description: Block edits outside specified directories until you turn it off. Protects files from accidental changes during focused work. Activate with /freeze [dirs], deactivate with /freeze off.
+description: "Clinical freeze. Preserve the protocol, analysis definition and data-cut date with a change log for amendments."
 user-invocable: true
 ---
+
+**Clinical scope.** Preserve the protocol, analysis definition and data-cut date with a change log for amendments.
+
+Read `.claude/references/clinical-workflow.md`. Follow the clinical design first. Use specialized methods below only when justified by the protocol. Preserve the 26.09 file paths, output formats and gates.
 
 # Freeze -- Edit Guard
 

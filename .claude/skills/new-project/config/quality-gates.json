@@ -12,7 +12,8 @@
     "identification": {
       "source": "strategist-critic",
       "weight": 25,
-      "scored_by": "verdict"
+      "scored_by": "verdict",
+      "label": "Study design and risk of bias"
     },
     "theory": {
       "source": "theorist-critic",
@@ -69,6 +70,12 @@
           "pass_on_exit": 0,
           "scored": false,
           "comment": "INV-26: every script behind a paper exhibit needs a current explainer and a passing quiz attempt. Pass/fail, never weighted."
+        },
+        {
+          "name": "clinical",
+          "command": "python3 scripts/clinical.py",
+          "pass_on_exit": 0,
+          "scored": false
         }
       ]
     }
@@ -98,7 +105,17 @@
     "required_artifacts": [
       "paper/main.tex",
       "paper/tables/"
-    ]
+    ],
+    "manual_review_alternative": {
+      "when": "scripts/clinical.py narrative(root) is true",
+      "required_scores": {
+        "writer-critic": 80
+      },
+      "required_artifacts": [
+        "paper/main.tex",
+        "quality_reports/synthesis.md"
+      ]
+    }
   },
   "peer_review_to_submission": {
     "required_overall": 95,
@@ -111,6 +128,12 @@
         "pass_on_exit": 0,
         "scored": false,
         "comment": "INV-26: every script behind a paper exhibit needs a current explainer and a passing quiz attempt. Pass/fail, never weighted."
+      },
+      {
+        "name": "clinical",
+        "command": "python3 scripts/clinical.py",
+        "pass_on_exit": 0,
+        "scored": false
       }
     ]
   }

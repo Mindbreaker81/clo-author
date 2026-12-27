@@ -1,3 +1,4 @@
+# clo-author: infrastructure
 """Check the clinical profile, generated agents, skill links and Codex hooks."""
 import json
 from pathlib import Path

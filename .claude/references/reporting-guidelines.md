@@ -11,27 +11,12 @@ Quick reference for the writer, writer-critic, domain-referee, methods-referee, 
 
 ---
 
-## CONSORT 2010 — Randomized Controlled Trials
+## CONSORT 2025 — Randomized trials
 
-| Item(s) | Section | What to Confirm |
-|---------|---------|-----------------|
-| 1a-1b | Title / Abstract | Identify the study as randomized; provide a structured summary |
-| 2a-2b | Introduction | Scientific background and specific objectives / hypotheses |
-| 3a-3b | Methods: trial design | Trial design, allocation ratio, and important post-start changes |
-| 4a-4b | Methods: participants | Eligibility criteria and study setting |
-| 5 | Methods: interventions | Interventions detailed enough to replicate |
-| 6a-6b | Methods: outcomes | Pre-specified primary/secondary outcomes and assessment timing |
-| 7a-7b | Methods: sample size | Sample-size logic and any interim stopping guidance |
-| 8a-10 | Methods: randomization | Sequence generation, concealment, implementation |
-| 11a-11b | Methods: blinding | Who was blinded and how |
-| 12a-12b | Methods: statistics | Primary/secondary analyses and additional analyses |
-| 13a-13b | Results: participant flow | Numbers randomized, treated, analyzed, and losses/exclusions |
-| 14-16 | Results: recruitment / baseline / numbers analyzed | Recruitment dates, baseline table, denominators for analysis |
-| 17a-19 | Results: outcomes / ancillary / harms | Effect estimates with precision, subgroup caution, adverse events |
-| 20-22 | Discussion | Limitations, generalizability, interpretation consistent with harms/benefits |
-| 23-25 | Other information | Registration, protocol access, funding |
-
----
+Use the [official CONSORT checklist and flow diagram](https://www.consort-spirit.org/).
+Document trial registration, protocol access, allocation and masking, participant flow by arm,
+outcomes and harms, missing data, estimates with precision, and changes since registration.
+Use SPIRIT for protocols. Check extensions for the actual design.
 
 ## STROBE — Observational Studies
 

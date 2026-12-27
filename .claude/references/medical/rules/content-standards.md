@@ -17,12 +17,12 @@
 
 ```latex
 \toprule
-Characteristic & Treatment (n=120) & Control (n=118) & p-value \\
+Characteristic & Treatment (n=120) & Control (n=118) \\
 \midrule
-Age, years & 65.2 \pm 8.1 & 64.8 \pm 7.9 & 0.45 \\
-Male sex, n (\%) & 72 (60.0) & 70 (59.3) & 0.91 \\
-FEV1, \% predicted & 42.3 \pm 12.1 & 43.1 \pm 11.8 & 0.52 \\
-Current smoker, n (\%) & 28 (23.3) & 26 (22.0) & 0.81 \\
+Age, years & 65.2 $\pm$ 8.1 & 64.8 $\pm$ 7.9 \\
+Male sex, n (\%) & 72 (60.0) & 70 (59.3) \\
+FEV1, \% predicted & 42.3 $\pm$ 12.1 & 43.1 $\pm$ 11.8 \\
+Current smoker, n (\%) & 28 (23.3) & 26 (22.0) \\
 \bottomrule
 ```
 

@@ -49,7 +49,7 @@ def component_scores(cfg: dict, latest: Dict[str, "journal.Entry"], overrides: D
     verdict_map = cfg.get("verdict_scores", {})
     for name, comp in cfg["components"].items():
         src = comp["source"]
-        row = {"component": name, "source": src, "weight": comp["weight"], "score": None,
+        row = {"component": name, "label": comp.get("label", name), "source": src, "weight": comp["weight"], "score": None,
                "verdict": "", "origin": "", "conditional": bool(comp.get("conditional"))}
         if src in overrides:
             raw = overrides[src].strip()
@@ -114,7 +114,7 @@ def render(rows: List[dict], overall: Optional[float], gates: List[dict]) -> str
     for r in rows:
         score = "—" if r["score"] is None else (f"{r['score']:g}" + (f" ({r['verdict']})" if r["verdict"] else ""))
         used = f"{r.get('used_weight', 0):.1f}%" if r["score"] is not None else "excluded"
-        out.append(f"| {r['component']} | {r['source']} | {r['weight']:g}% | {used} | {score} | {r['origin'] or 'not scored'} |")
+        out.append(f"| {r['label']} | {r['source']} | {r['weight']:g}% | {used} | {score} | {r['origin'] or 'not scored'} |")
     out.append("")
     out.append(f"**Weighted Aggregate:** {overall if overall is not None else 'n/a'}")
     missing = [r["component"] for r in rows if r["score"] is None]
@@ -132,6 +132,11 @@ def compute(root: Path, overrides: Optional[Dict[str, str]] = None, gate_names: 
     cfg = load_config(root)
     latest = journal.latest_by_agent(journal.parse(root / journal.JOURNAL))
     rows = component_scores(cfg, latest, overrides or {})
+    import clinical
+    if clinical.narrative(root):
+        for row in rows:
+            if row["component"] == "code":
+                row.update(conditional=True, score=None, origin="manual synthesis, see synthesis.md")
     overall = aggregate(rows)
     names = gate_names or list(cfg["gates"])
     gates = [evaluate_gate(n, cfg["gates"][n], overall, rows, root) for n in names]

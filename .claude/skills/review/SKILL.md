@@ -1,14 +1,14 @@
 ---
 name: review
-description: All quality reviews — routes to appropriate critics based on target file type and flags.
-argument-hint: "[file path or --flag] Options: --peer [journal], --peer --r2, --stress [journal], --methods, --theory, --proofread, --code, --replicate [lang], --all"
+description: "Clinical review. Audit the selected clinical design first. Record unresolved reporting items, unsupported claims and potential bias."
+argument-hint: "[file path or --flag] Options: --reporting, --peer [journal], --peer --r2, --stress [journal], --methods, --theory, --proofread, --code, --replicate [lang], --all"
 allowed-tools: Read,Grep,Glob,Write,Bash,Agent,Task
 disallowed-tools: Edit
 ---
 
-**Clinical research.** Read `.claude/references/medical/skills/review.md` for this role's clinical requirements.
-Use those requirements for study design, terminology and reporting wherever
-economics examples differ. Keep the 26.09 workflow, file paths, checks and output formats below.
+**Clinical scope.** Audit the selected clinical design first. Record unresolved reporting items, unsupported claims and potential bias.
+
+Read `.claude/references/clinical-workflow.md` and `.claude/references/medical/skills/review.md`. Follow the clinical design first. Use specialized methods below only when justified by the protocol. Preserve the 26.09 file paths, output formats and gates.
 
 # Review
 
@@ -26,10 +26,11 @@ Unified review command that routes to the appropriate critic agents based on the
 - `.tex` talk file (in talks/) → **Talk review** (storyteller-critic)
 
 ### Explicit flags (override auto-detect)
+- `--reporting` → Run `python3 scripts/clinical.py` and have the methods referee check the design and cited excerpts against the complete reporting guideline. Return discrepancies to the coordinator without editing the checklist. The coordinator saves `quality_reports/reporting-audit.md` with PASS or BLOCKED, cited items and reasons. Log this unscored task only as `reporting-audit`, never as `methods-referee`.
 - `--peer [journal]` → **Full peer review** (editor desk review → referee dispatch → editorial decision)
 - `--peer --r2 [journal]` → **R&R second round** (same referees, same dispositions, memory of prior review)
 - `--stress [journal]` → **Hostile stress test** (same flow, adversarial referee dispositions)
-- `--methods` → **Causal audit** (strategist-critic standalone, 4-phase review)
+- `--methods` → **Study design audit** (use the clinical workflow first, then a causal audit only for causal claims)
 - `--theory [target]` → **Proof audit** (theorist-critic standalone, 4-phase review — logical validity, assumption minimality, citations, linkage)
 - `--proofread` → **Manuscript polish** (writer-critic standalone mode)
 - `--code [file]` → **Code review** (coder-critic standalone mode)
@@ -208,9 +209,9 @@ python3 scripts/generate_dashboard.py
 
 ### Causal Audit (`--methods`)
 
-Dispatch **strategist-critic** standalone for a full 4-phase causal inference review.
+Dispatch **strategist-critic** for design-specific review. Use the four phases below only for causal claims.
 
-#### 4-Phase Econometrics Review Protocol
+#### Optional causal inference audit for studies making causal claims
 
 **Phase 1: Claim Identification**
 - What causal design is used? (DiD, IV, RDD, Synthetic Control, Event Study, etc.)

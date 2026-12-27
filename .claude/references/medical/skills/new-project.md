@@ -97,7 +97,7 @@ Before any work begins:
    - Independent, blind reports
    - Orchestrator synthesizes editorial decision
 
-**Gate:** Aggregate score >= 80 (commit-ready). Score >= 90 for submission.
+**Gate:** Aggregate score >= 80 (commit-ready). Submission requires at least 95 overall, 80 per applicable component and both non-scored gates.
 
 ### Step 5: Submission Phase (optional, user-triggered)
 

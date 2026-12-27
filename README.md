@@ -13,6 +13,8 @@ An open-source research architecture that turns your terminal into a medical-res
 
 ## Clinical research in version 26.09
 
+Start with the [clinical workflow](.claude/references/clinical-workflow.md). Run `python3 scripts/test_clinical.py` for the four supported designs. The [fictional bronchoscopy example](quality_reports/demo/bronchoscopy.md) intentionally lacks evidence and should fail reporting review.
+
 Use the pulmonary medicine defaults in `.claude/references/domain-profile.md`,
 `journal-profiles.md` and `reporting-guidelines.md`. Use the clinical checklists
 under `.claude/references/medical/` for the corresponding roles and commands.

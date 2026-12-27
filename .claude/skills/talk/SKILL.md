@@ -1,13 +1,13 @@
 ---
 name: talk
-description: Create and audit presentations (Beamer or Quarto RevealJS). Combines talk creation, visual audit, and compilation.
+description: "Clinical talk. Lead with the question, design and absolute effects. Include uncertainty, limitations and harms."
 argument-hint: "[mode: create | audit | compile] [format: job-market | seminar | short | lightning] [--beamer] [file path]"
 allowed-tools: Read,Grep,Glob,Write,Edit,Agent,Task,Bash
 ---
 
-**Clinical research.** Read `.claude/references/medical/skills/talk.md` for this role's clinical requirements.
-Use those requirements for study design, terminology and reporting wherever
-economics examples differ. Keep the 26.09 workflow, file paths, checks and output formats below.
+**Clinical scope.** Lead with the question, design and absolute effects. Include uncertainty, limitations and harms.
+
+Read `.claude/references/clinical-workflow.md` and `.claude/references/medical/skills/talk.md`. Follow the clinical design first. Use specialized methods below only when justified by the protocol. Preserve the 26.09 file paths, output formats and gates.
 
 # Talk
 

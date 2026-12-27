@@ -223,4 +223,4 @@ How to narrate by output type:
 | Strategy/Model | 800-1500 | Design-specific (DiD/IV/RDD/ES) | Environment, decisions, equilibrium, estimation | Model, propositions, tests | N/A (merged into Data) |
 | Results | 800-1500 | Main spec, robustness, heterogeneity | Estimates, model fit, counterfactuals, welfare | Prediction-by-prediction evidence | Key facts, decompositions, implications |
 | Conclusion | 500-700 | Policy implications | Counterfactual implications + model limitations | What model gets right/wrong | Research agenda enabled by new data |
-| Abstract | 100-150 | Question, design, finding with magnitude | Question, model, counterfactual finding | Question, prediction, test result | Question, measurement, key fact |
+| Abstract | 150-300 | Question, design, finding with magnitude | Question, model, counterfactual finding | Question, prediction, test result | Question, measurement, key fact |

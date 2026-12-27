@@ -113,7 +113,7 @@ Enforce all Required items from `.claude/rules/working-paper-format.md`:
 | `\textbf{}` wrapping `\title{}` | -3 |
 | `\and` between authors instead of `\quad` | -3 |
 | Repeated affiliation text outside `\thanks{}` | -3 |
-| Missing JEL codes or keywords (INV-6) | -5 |
+| Missing required keywords (INV-6) | -5 |
 | `\hline` instead of booktabs rules (INV-3) | -3 |
 | Missing table notes (INV-1) | -5 per table, max -15 |
 | Missing figure notes (INV-2) | -5 per figure, max -15 |
@@ -122,7 +122,7 @@ Enforce all Required items from `.claude/rules/working-paper-format.md`:
 | Manual `Figure~\ref{}` instead of `\cref{}` | -1 per, max -5 |
 | Missing `microtype` | -2 |
 | Missing abstract `\noindent` and `\singlespacing` | -2 |
-| Abstract exceeds 150 words (INV-5) | -3 |
+| Abstract exceeds 300 words (INV-5) | -3 |
 | No titles inside figures -- titles in `\caption{}` only (INV-12) | -3 per, max -9 |
 | R/Python/Julia output includes `\begin{table}` wrapper (INV-13) | -3 per, max -9 |
 

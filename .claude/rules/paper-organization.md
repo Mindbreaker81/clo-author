@@ -43,35 +43,9 @@ All tables and figures live in `main.tex` in two dedicated blocks placed **after
 - Wide tables/figures use `\begin{landscape} ... \end{landscape}` (pdflscape).
 - The reader navigates by `\cref{tab:x}` / `\cref{fig:y}` from the text; LaTeX places the floats at the end.
 
-## 2. Table 1 is always pre-treatment characteristics (treated vs. control)
+## 2. Table 1 follows the clinical study design
 
-The first table describes the experimental sample as a **two-group comparison at baseline**:
-
-- **Two value columns only: the treated group and the control group. NO difference column, NO SD column, NO p-value.** (Group means / percentages, one value per cell. This is intentional house style — a difference/test column is *not* used here.)
-- Rows grouped into **thematic panels** via `\multicolumn{ncol}{l}{\textit{Panel name}}` + `\midrule`
-  (e.g. *Firm dynamics*, *Labor & demographics*, *Sector composition (\%)*, *Education (\%)*).
-- **Bottom rows:** unit counts (e.g. `Workers`, `Municipalities`) — the N lives here, not in a column.
-- Caption names the baseline window: e.g. `Pre-Treatment Characteristics, 2014`.
-
-Model (bare `tabular` exported by R, wrapped in `main.tex`):
-
-```latex
-\begin{tabular}{@{}l cc@{}}
-\toprule
- & Treated Group & Control Group \\
-\midrule
-\multicolumn{3}{l}{\textit{Demographics}} \\
-Log hourly wage & 0.807 & 0.835 \\
-Age             & 34.1  & 34.4  \\
-\midrule
-\multicolumn{3}{l}{\textit{Sector composition (\%)}} \\
-Manufacturing   & 17.1  & 20.4  \\
-\midrule
-Workers         & 549,598 & 4,826,901 \\
-Municipalities  & 194     & 659       \\
-\bottomrule
-\end{tabular}
-```
+Show units, group sizes and missingness. For randomized trials describe baseline characteristics by arm without baseline significance tests. For diagnostic studies identify the reference groups and verification status. For reviews describe included studies. Match the journal requirements.
 
 ## 3. Canonical table wrapper
 
@@ -131,29 +105,12 @@ each numbered specification adds, the FE structure, the SE clustering level, and
 
 ## 5. Section order
 
-Standard applied-micro structure (omit/merge as the paper needs):
+Use the target journal's headings. A typical clinical manuscript includes a structured abstract, introduction, methods, results, discussion, limitations and disclosures. State ethics and registration in the appropriate sections.
 
-1. Introduction (Related Literature as a subsection or folded in)
-2. Background / Institutional Setting
-3. Data (Data Sources, Descriptive Statistics subsections)
-4. Identification / Empirical Strategy (Design, Specification, Event Study subsections)
-5. Results (Main Results first, then Event Study, Heterogeneity, ...)
-6. Mechanism (when present)
-7. Robustness
-8. Discussion / Policy Implications
-9. Conclusion
+## 6. Captions and provenance
 
-## 6. Caption and naming conventions
+Identify populations, outcomes, units, denominators and missing values. Use descriptive captions such as *Reference test results by bronchoscopy finding*. Keep generated exhibits traceable to scripts. For manual synthesis document each exhibit in the extraction ledger.
 
-- Captions are **full descriptive titles in title case**, method/cohort in parentheses:
-  *"Main Results: Wages and Job Separations (2014 Cohort)"*, *"Event Study: Establishment Dynamics
-  (Sun-Abraham)"*, *"Pre-Treatment Characteristics, 2014"*.
-- Floats organized **by-script** in subfolders: `tables/scriptNN_name/file.tex`,
-  `figures/scriptNN_name/panel.pdf`. R writes the bare exhibit; `main.tex` owns numbering/caption/notes.
+## 7. Exhibit order
 
-## 7. Exhibit numbering convention
-
-- **Table 1:** pre-treatment characteristics (§2).
-- **Table 2:** main results.
-- Then mechanism → heterogeneity → robustness/welfare.
-- **Figures:** context/maps first, then main event studies, then heterogeneity / dose-response / placebo.
+Start with participant flow or study selection. Present characteristics, primary results, harms and sensitivity analyses in a sequence appropriate to the design.

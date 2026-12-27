@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Convert .claude/agents/*.md (YAML frontmatter) -> .codex/agents/*.toml"""
 
+# clo-author: infrastructure
 import json
 import re
 from pathlib import Path

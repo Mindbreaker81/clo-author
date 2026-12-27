@@ -1252,13 +1252,7 @@ def check_significance(idx: Index) -> List[Finding]:
     return out
 
 
-ABSTRACT_WORD_LIMIT = 150
-TABLE1_EXTRA_HEADER_RE = re.compile(
-    r"\b(diff(?:erence)?|s\.?\s?d\.?|std\.?|standard\s+deviation|p[-\s]?val(?:ue)?|t[-\s]?stat(?:istic)?)\b",
-    re.IGNORECASE,
-)
-
-
+ABSTRACT_WORD_LIMIT = 300
 def _word_count(text: str) -> int:
     """Words in prose, ignoring LaTeX commands, braces, and inline-math markup."""
     text = re.sub(r"\\[a-zA-Z@]+\*?", " ", text)
@@ -1287,7 +1281,10 @@ def check_abstract_length(idx: Index, limit: int = ABSTRACT_WORD_LIMIT) -> List[
 
 
 def check_table1_columns(idx: Index) -> List[Finding]:
-    """INV-24: Table 1 has a label column plus treated and control columns only."""
+    """INV-24: flag baseline significance testing only for randomized trials."""
+    import clinical
+    if clinical.metadata(idx.root).get("design") != "trial":
+        return []
     first = next((lab for lab, kind in idx.label_kind.items() if kind == "table"), None)
     if first is None or first not in idx.label_to_table:
         return []
@@ -1295,26 +1292,14 @@ def check_table1_columns(idx: Index) -> List[Finding]:
     doc = idx.tables.get(rel)
     if doc is None or not doc.rows:
         return []
-    width = max(len(r) for r in doc.rows)
-    extra_headers = [c for row in doc.rows[:3] for c in row[1:] if TABLE1_EXTRA_HEADER_RE.search(c)]
-    if width <= 3 and not extra_headers:
+    if not any(re.search(r"\bp[-\s]?val(?:ue)?\b", cell, re.I)
+               for row in doc.rows[:3] for cell in row[1:]):
         return []
-    detail = []
-    if width > 3:
-        detail.append("%d value columns" % (width - 1))
-    if extra_headers:
-        detail.append("header cells " + ", ".join(repr(c) for c in extra_headers[:3]))
-    return [
-        Finding(
-            check="table1-extra-columns",
-            severity="major",
-            file=rel,
-            line=1,
-            message="Table 1 (%s) has %s; it should show only treated and control columns (INV-24)."
-            % (first, " and ".join(detail)),
-            suggestion="Move difference, SD, or p-value columns to an appendix balance table.",
-        )
-    ]
+    return [Finding(
+        check="table1-extra-columns", severity="major", file=rel, line=1,
+        message="Trial Table 1 includes a p-value column (INV-24).",
+        suggestion="Describe baseline characteristics by randomized arm without baseline tests.",
+    )]
 
 
 def run_checks(idx: Index) -> List[Finding]:
@@ -1351,7 +1336,7 @@ CHECK_TITLES = {
     "derived-arithmetic": "Derived percentage does not follow",
     "significance-mismatch": "Stars and reported p-value disagree",
     "abstract-too-long": "Abstract over the word limit (INV-5)",
-    "table1-extra-columns": "Table 1 has more than treated and control columns (INV-24)",
+    "table1-extra-columns": "Trial baseline table includes a p-value (INV-24)",
 }
 
 

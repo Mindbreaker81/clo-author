@@ -1,8 +1,12 @@
 ---
 name: careful
-description: Block destructive bash commands until you turn it off. Prevents rm -rf, git reset --hard, git push --force, and similar dangerous operations. Activate with /careful, deactivate with /careful off.
+description: "Clinical careful. Protect raw clinical data, linkage keys and signed protocols. Avoid logging sensitive values."
 user-invocable: true
 ---
+
+**Clinical scope.** Protect raw clinical data, linkage keys and signed protocols. Avoid logging sensitive values.
+
+Read `.claude/references/clinical-workflow.md`. Follow the clinical design first. Use specialized methods below only when justified by the protocol. Preserve the 26.09 file paths, output formats and gates.
 
 # Careful -- Destructive Command Guard
 

@@ -1,9 +1,13 @@
 ---
 name: dashboard
-description: Generate or refresh the unified project dashboard HTML. Scans data files, scripts, quality reports, plans, git history, and literature to build a single-page project overview. Invoke with /dashboard to create from scratch or update an existing dashboard.
+description: "Clinical dashboard. Summarize pending clinical checks and study milestones without displaying patient-level data."
 argument-hint: "[refresh | create | add-changelog TITLE]"
 allowed-tools: Read,Grep,Glob,Write,Edit,Bash
 ---
+
+**Clinical scope.** Summarize pending clinical checks and study milestones without displaying patient-level data.
+
+Read `.claude/references/clinical-workflow.md`. Follow the clinical design first. Use specialized methods below only when justified by the protocol. Preserve the 26.09 file paths, output formats and gates.
 
 # Dashboard
 

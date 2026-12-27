@@ -8,6 +8,7 @@ paths:
 # Permission Registry: Agent Capabilities and Dependencies
 
 Every agent's capabilities, dependencies, and routing are declared here. The Orchestrator reads this file, and `scripts/pipeline.py` checks REQUIRES/PRODUCES from it, to determine dispatch rules, dependency graph, and escalation routing. QUALITY_WEIGHT here mirrors `quality-gates.json`, which `scripts/score.py` reads.
+For documented manual reviews, scripts/clinical.py validates the synthesis ledger in place of coder-critic and generated-table prerequisites. All other prerequisites remain.
 
 Adding a new agent: create the agent file in `.claude/agents/` and add an entry here. If the orchestrator dispatches it, add it to the orchestrator's `Agent(...)` roster; if it is weighted, add its component to `quality-gates.json` (`check_scaffold.py` fails when the two disagree).
 

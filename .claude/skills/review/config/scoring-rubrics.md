@@ -24,7 +24,7 @@ Consolidated deduction tables from all critic agents. Each critic starts at 100 
 |-------|-----------|
 | Voice tone mismatch (when style guide exists) | -10 |
 | AI vocabulary (3+ instances) | -2 per, max -10 |
-| Missing JEL codes or keywords (INV-6) | -5 |
+| Missing required keywords (INV-6) | -5 |
 | Claim-source map entries missing | -5 per, max -20 |
 | Broken links in claim-source map | -10 per |
 | Sentence length median off by >5 words | -5 |

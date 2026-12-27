@@ -80,15 +80,14 @@ Abstract text here.
 \end{abstract}
 
 \vspace{1em}
-\noindent \textbf{JEL Codes:} X00, Y00
 
 \vspace{0.5em}
 \noindent \textbf{Keywords:} keyword one, keyword two
 ```
 
 - Abstract must have `\noindent` and `\singlespacing`
-- Abstract should be 150 words or fewer
-- JEL codes and keywords follow the abstract, outside `\begin{abstract}`
+- Abstract should be 300 words or fewer
+- Journal-required keywords follow the abstract, outside `\begin{abstract}`
 - The entire title page must fit on one page
 
 ## Section Structure
@@ -140,7 +139,7 @@ Note: `paper/latexmkrc` configures XeLaTeX mode, TEXINPUTS, and BIBINPUTS. On Ov
 - `\textbf{}` wrapping `\title{}` (-3)
 - `\and` between authors instead of `\quad` (-3)
 - Repeated affiliation text outside `\thanks{}` (-3)
-- Missing JEL codes or keywords (-5)
+- Missing required keywords (-5)
 - `\hline` instead of `booktabs` rules (-3)
 - Missing table notes on any table (-5)
 - Missing figure notes on any figure (-5)

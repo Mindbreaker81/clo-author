@@ -1,13 +1,13 @@
 ---
 name: write
-description: Draft academic paper sections using paragraph-level argument moves. Cleanup pass strips AI patterns after drafting.
+description: "Clinical write. Use the selected reporting standard and separate prespecified analyses from exploratory findings."
 argument-hint: "[section or mode: intro | strategy | results | conclusion | abstract | full | humanize | style-guide] [file path (optional)]"
 allowed-tools: Read,Grep,Glob,Write,Edit,Agent,Task
 ---
 
-**Clinical research.** Read `.claude/references/medical/skills/write.md` for this role's clinical requirements.
-Use those requirements for study design, terminology and reporting wherever
-economics examples differ. Keep the 26.09 workflow, file paths, checks and output formats below.
+**Clinical scope.** Use the selected reporting standard and separate prespecified analyses from exploratory findings.
+
+Read `.claude/references/clinical-workflow.md` and `.claude/references/medical/skills/write.md`. Follow the clinical design first. Use specialized methods below only when justified by the protocol. Preserve the 26.09 file paths, output formats and gates.
 
 # Write
 
@@ -178,7 +178,7 @@ Strips 24 patterns across 4 categories:
 | Strategy/Model | 800-1500 | Design-specific (DiD/IV/RDD/ES) | Environment → decisions → equilibrium → estimation | Model → propositions → tests | N/A (merged into Data) |
 | Results | 800-1500 | Main spec → robustness → heterogeneity | Estimates → model fit → counterfactuals → welfare | Prediction-by-prediction evidence | Key facts → decompositions → implications |
 | Conclusion | 500-700 | Policy implications | Counterfactual implications + model limitations | What model gets right/wrong | Research agenda enabled by new data |
-| Abstract | 100-150 | Question, design, finding with magnitude | Question, model, counterfactual finding | Question, prediction, test result | Question, measurement, key fact |
+| Abstract | 150-300 | Question, design, finding with magnitude | Question, model, counterfactual finding | Question, prediction, test result | Question, measurement, key fact |
 
 ---
 

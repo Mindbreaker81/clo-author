@@ -161,13 +161,24 @@ def toy_paper(root: Path, abstract_words: int, table1_cols: str, figure_older: b
 def test_coherence_additions():
     print("paper_coherence.py (INV-5, INV-24)")
     bad = project()
-    toy_paper(bad, 180, "Treated & Control & Difference & p-value")
+    (bad / "quality_reports/clinical.json").write_text(json.dumps({"design": "trial"}))
+    toy_paper(bad, 301, "Treated & Control & Difference & p-value")
     code, out, _ = run("paper_coherence.py", "--json", str(bad / "out.json"), "--quiet", root=bad)
     checks = {f["check"] for f in json.loads((bad / "out.json").read_text())["findings"]}
-    check("180-word abstract flagged (INV-5)", "abstract-too-long" in checks, checks)
+    check("301-word abstract flagged (INV-5)", "abstract-too-long" in checks, checks)
     check("Table 1 with Difference/p-value flagged (INV-24)", "table1-extra-columns" in checks, checks)
+    trial = project()
+    toy_paper(trial, 275, "Treatment & Control")
+    (trial / "quality_reports/clinical.json").write_text(json.dumps({"design": "trial"}))
+    template = (REPO / ".claude/references/medical/rules/content-standards.md").read_text()
+    table = template.split("### Baseline Characteristics", 1)[1].split("```latex", 1)[1].split("```", 1)[0]
+    (trial / "paper/tables/01_desc/t1.tex").write_text(r"\begin{tabular}{lcc}" + table + r"\end{tabular}")
+    run("paper_coherence.py", "--json", str(trial / "out.json"), "--quiet", root=trial)
+    findings = json.loads((trial / "out.json").read_text())["findings"]
+    check("clinical trial template passes INV-5 and INV-24",
+          all(f["check"] not in ("abstract-too-long", "table1-extra-columns") for f in findings), findings)
     good = project()
-    toy_paper(good, 120, "Treated Group & Control Group")
+    toy_paper(good, 200, "Cases & Controls & Difference & p-value")
     run("paper_coherence.py", "--json", str(good / "out.json"), "--quiet", root=good)
     checks = {f["check"] for f in json.loads((good / "out.json").read_text())["findings"]}
     check("clean paper: neither check fires", not ({"abstract-too-long", "table1-extra-columns"} & checks), checks)

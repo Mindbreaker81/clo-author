@@ -1,14 +1,14 @@
 ---
 name: new-project
-description: Full research pipeline from idea to paper. Orchestrates all phases — discovery, strategy, analysis, writing, peer review, and submission. Use when starting a new research project from scratch.
+description: "Clinical new-project. Agree on a primary study design and initialize its evidence checklist once. Record additional applicable standards."
 disable-model-invocation: true
 argument-hint: "[research topic or 'interactive' for guided start]"
 allowed-tools: Read,Grep,Glob,Write,Edit,Bash,Agent,Task,WebSearch,WebFetch
 ---
 
-**Clinical research.** Read `.claude/references/medical/skills/new-project.md` for this role's clinical requirements.
-Use those requirements for study design, terminology and reporting wherever
-economics examples differ. Keep the 26.09 workflow, file paths, checks and output formats below.
+**Clinical scope.** Agree on a primary study design and initialize its evidence checklist once. Record additional applicable standards.
+
+Read `.claude/references/clinical-workflow.md` and `.claude/references/medical/skills/new-project.md`. Follow the clinical design first. Use specialized methods below only when justified by the protocol. Preserve the 26.09 file paths, output formats and gates.
 
 # New Project
 
@@ -30,7 +30,7 @@ Phase 1: Discovery
 
 Phase 2: Strategy (depends on Phase 1)
   ├── /strategize → Strategy Memo + Robustness Plan
-  └── /strategize theory → Theory Section (conditional — econometric methods, theory+empirics, structural, methodological reduced-form)
+  └── /strategize theory → Theory Section (conditional — biostatistical methods, theory+empirics, structural, methodological reduced-form)
 
 Phase 3: Execution (depends on Phase 2)
   ├── /analyze → Scripts + Tables + Figures
@@ -84,7 +84,7 @@ Before any work begins:
    - Strategist proposes identification strategy
    - strategist-critic validates the design
 
-4b. **If paper type is econometric methods, theory+empirics, structural, or methodological reduced-form:**
+4b. **If paper type is biostatistical methods, theory+empirics, structural, or methodological reduced-form:**
    **Run `/strategize theory`** to produce the formal theory section:
    - Theorist drafts assumptions, theorems, proofs
    - theorist-critic audits proof validity (4 phases, early-stop on critical gaps)
@@ -95,6 +95,7 @@ Before any work begins:
 **Gate:** Strategy memo must pass strategist-critic review (verdict SOUND or MINOR ISSUES). If theory section exists, theorist-critic must also pass (score >= 80).
 
 ### Step 3: Execution Phase
+For manual synthesis without code, follow the clinical workflow and use the extraction ledger instead of the coding and generated-table steps.
 
 5. **Run `/analyze`** to implement the strategy:
    - Data-engineer cleans data and creates figures
@@ -105,16 +106,16 @@ Before any work begins:
    - Writer drafts sections
    - Humanizer pass strips AI patterns
 
-**Gate:** Code must pass coder-critic review. Paper sections must exist.
+**Gate:** Use the manual review alternative in quality-gates.json for a documented narrative synthesis. Otherwise code must pass coder-critic review. Paper sections must exist.
 
 ### Step 4: Peer Review Phase
 
 7. **Run `/review --all`** for comprehensive review:
-   - strategist-critic + coder-critic + writer-critic + Verifier in parallel
+   - strategist-critic + coder-critic (when applicable) + writer-critic + Verifier in parallel
    - Weighted aggregate score computed
 
 8. **Run `/review --peer`** for simulated peer review:
-   - domain-referee (subject expertise) + methods-referee (econometrics)
+   - domain-referee (subject expertise) + methods-referee (clinical methods)
    - Independent, blind reports
    - Editor synthesizes the reports into an editorial decision
 

@@ -16,7 +16,7 @@ Unified review command that routes to the appropriate critics based on target an
 - `--methods` → strategist-critic standalone study-design audit
 - `--proofread` → writer-critic standalone
 - `--code` → coder-critic standalone
-- `--reporting [guideline]` → focused reporting-guideline audit (`consort`, `strobe`, `prisma`, `stard`, `tripod`)
+- `--reporting [guideline]` → focused reporting-guideline audit (`consort`, `strobe`, `prisma`, `stard`)
 - `--all` → all relevant critics in parallel + weighted score
 
 ## Full Peer Review (`--peer [journal]`)
@@ -46,7 +46,7 @@ Focused checklist audit using `.claude/references/reporting-guidelines.md`.
 - `strobe` → observational studies
 - `prisma` → systematic reviews / meta-analyses
 - `stard` → diagnostic accuracy studies
-- `tripod` → prediction models
+Prediction models require separate manual review and are outside the automated gate.
 
 If the guideline is omitted, infer the best match from the manuscript and state the inference explicitly.
 

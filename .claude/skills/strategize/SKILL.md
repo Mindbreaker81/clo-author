@@ -1,13 +1,13 @@
 ---
 name: strategize
-description: Design identification strategy, pre-analysis plan, or formal theory section. Dispatches Strategist / Theorist (proposer) and the paired critic (validator).
+description: "Clinical strategize. Prespecify design, primary estimand, sample size rationale, confounding control and missing-data strategy."
 argument-hint: "[mode: strategy | pap | pap interactive | theory] [research question or spec path]"
 allowed-tools: Read,Grep,Glob,Write,Agent,Task
 ---
 
-**Clinical research.** Read `.claude/references/medical/skills/strategize.md` for this role's clinical requirements.
-Use those requirements for study design, terminology and reporting wherever
-economics examples differ. Keep the 26.09 workflow, file paths, checks and output formats below.
+**Clinical scope.** Prespecify design, primary estimand, sample size rationale, confounding control and missing-data strategy.
+
+Read `.claude/references/clinical-workflow.md` and `.claude/references/medical/skills/strategize.md`. Follow the clinical design first. Use specialized methods below only when justified by the protocol. Preserve the 26.09 file paths, output formats and gates.
 
 # Strategize
 
@@ -20,7 +20,7 @@ Design an identification strategy, pre-analysis plan, or formal theory section b
 ## Modes
 
 ### `/strategize [question]` or `/strategize strategy [question]` — Identification Strategy
-Design the causal identification strategy.
+Choose the study design, estimand and bias assessment. Use causal identification only for causal questions.
 
 **Agents:** Strategist → strategist-critic
 **Output:** Strategy memo + robustness plan + falsification tests
@@ -121,34 +121,9 @@ Dispatch Strategist in PAP mode to produce all standard sections:
 
 Ask the user which registry platform they plan to use (if unclear from context):
 
-**AEA RCT Registry:**
-- Most structured format. All fields required.
-- Must be registered before intervention begins.
-- Strict section ordering: hypotheses → outcomes → analysis → power.
-- Requires IRB information and funding sources.
+For trials record registry, identifier, timing and protocol version. Check ClinicalTrials.gov or the applicable registry. For reviews check PROSPERO eligibility. Record any retrospective registration accurately.
 
-**OSF (Open Science Framework):**
-- More flexible format. Good for observational studies and natural experiments.
-- Allows iterative updates with version history.
-- Less rigid section structure — can adapt to study design.
-- Supports pre-registration of observational/archival studies.
-
-**EGAP (Evidence in Governance and Politics):**
-- Development economics and political science focused.
-- Additional governance and ethics questions required.
-- Emphasizes pre-specification of heterogeneous treatment effects.
-- Requires description of implementing partners and field conditions.
-
-#### Observational Study PAP Adaptation
-
-For observational, quasi-experimental, or natural experiment designs, adapt the PAP template:
-
-- **Identification strategy replaces randomization** — describe the source of exogenous variation
-- **Comparison group replaces control group** — define who is compared to whom and why
-- **Identification assumption discussion** — explicitly state and defend each assumption
-- **Placebo and falsification tests** — pre-specify what SHOULD NOT show effects
-- **Robustness to specification choices** — pre-commit to bandwidth, functional form, sample restrictions
-- **Treatment of endogeneity concerns** — document known threats and planned diagnostics
+For observational studies define cohort entry, sampling, time at risk, adjustment, missingness and limitations. For diagnostic studies specify index and reference standards, blinding, thresholds and a plan for partial verification. Use causal identification assumptions only for causal research questions.
 
 #### ASSUMED Placeholder Safety
 
@@ -194,7 +169,7 @@ Save PAP to `quality_reports/pre_analysis_plan_[topic].md`
 Produce a formal theory section: assumptions, definitions, lemmas, theorems, and proofs.
 
 **When to use:**
-- Paper type is **econometric methods** (the method is the contribution)
+- Paper type is **biostatistical methods** (the method is the contribution)
 - Paper type is **theory + empirics** (theoretical predictions are tested)
 - Paper type is **structural** (identification of structural parameters needs formal argument)
 - Paper type is **methodological reduced-form** (the design contributes a new estimator)
@@ -218,7 +193,7 @@ Workflow:
 **Notation conventions:** [header.tex path / domain-profile notation table / "not found"]
 **Bibliography base:** [path / "not found"]
 
-**Paper type:** [econometric methods / theory+empirics / structural / methodological reduced-form]
+**Paper type:** [biostatistical methods / theory+empirics / structural / methodological reduced-form]
 **Theoretical object(s) to produce:** [identification / consistency / asymp. normality / influence function / DML / bootstrap / test / proposition]
 **Data structure:** [iid / panel / staggered / clustered / triangular array]
 **Target parameter:** [definition as functional of P]

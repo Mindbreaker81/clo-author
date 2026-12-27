@@ -6,8 +6,8 @@
 - [ ] Verifier pass (0 or 100)
 
 ## Manuscript
-- [ ] Abstract <= 150 words (INV-5)
-- [ ] JEL codes and keywords present (INV-6)
+- [ ] Abstract <= 300 words (INV-5)
+- [ ] Journal-required keywords present (INV-6)
 - [ ] All tables have notes (INV-1)
 - [ ] All figures have notes (INV-2)
 - [ ] No `\hline` -- booktabs only (INV-3)

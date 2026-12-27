@@ -1,13 +1,13 @@
 ---
 name: tools
-description: Utility commands — commit, compile, validate-bib, lint, journal, context-status, deploy, learn.
+description: "Clinical tools. Use synthetic examples in tool checks. Keep identifiable data out of prompts and external services."
 argument-hint: "[subcommand: commit | compile | validate-bib | lint | journal | context | dashboard | deploy | learn | upgrade] [args]"
 allowed-tools: Read,Grep,Glob,Write,Edit,Bash,Agent,Task
 ---
 
-**Clinical research.** Read `.claude/references/medical/skills/tools.md` for this role's clinical requirements.
-Use those requirements for study design, terminology and reporting wherever
-economics examples differ. Keep the 26.09 workflow, file paths, checks and output formats below.
+**Clinical scope.** Use synthetic examples in tool checks. Keep identifiable data out of prompts and external services.
+
+Read `.claude/references/clinical-workflow.md` and `.claude/references/medical/skills/tools.md`. Follow the clinical design first. Use specialized methods below only when justified by the protocol. Preserve the 26.09 file paths, output formats and gates.
 
 # Tools
 
