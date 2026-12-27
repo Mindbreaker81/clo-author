@@ -1,123 +1,274 @@
 ---
 title: "User Guide"
-subtitle: "How to Work with the Clo-Author"
+subtitle: "Common workflows and what to expect"
 ---
 
-# Workflow Overview
+## A Typical Workflow
 
-The default workflow is:
+**Every interaction follows the same loop: you describe, agents execute, critics score, you approve.** Claude dispatches specialized agents and presents results for your sign-off. Before a multi-agent pipeline run (`/new-project`, `/analyze`, `/write full`, `/revise`) or a change across many files, it saves a plan to `quality_reports/plans/` and waits for your approval; smaller tasks go ahead without one. It asks clarifying questions only when different readings of your request would lead to materially different work.
+
+```{mermaid}
+%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#f0eee6', 'primaryTextColor': '#141413', 'primaryBorderColor': '#d1cfc5', 'lineColor': '#d97757', 'secondaryColor': '#faf9f5', 'tertiaryColor': '#e6e3da', 'edgeLabelBackground': '#faf9f5', 'clusterBkg': '#f0eee6', 'clusterBorder': '#d1cfc5'}}}%%
+flowchart LR
+    D(Discovery<br/>Literature + Data):::phase1 --> S(Strategy<br/>Identification Design):::phase2
+    S --> E(Execution<br/>Code + Paper):::phase3
+    E --> R(Review<br/>Simulated Peer Review):::phase4
+    R -->|score >= 95| SUB(Submission<br/>Package + Gate):::phase5
+
+    classDef phase1 fill:#f0eee6,stroke:#788c5d,color:#141413,stroke-width:2px
+    classDef phase2 fill:#f0eee6,stroke:#4d7c5a,color:#141413,stroke-width:2px
+    classDef phase3 fill:#f0eee6,stroke:#d97757,color:#141413,stroke-width:2px
+    classDef phase4 fill:#f0eee6,stroke:#b85c3e,color:#141413,stroke-width:2px
+    classDef phase5 fill:#f0eee6,stroke:#87867f,color:#141413,stroke-width:2px
+```
+
+You can enter at any stage. Each phase produces structured output saved to `quality_reports/`.
+
+---
+
+## Your First Review
+
+**Simulated peer review catches fatal problems before real referees do.** One command dispatches two independent reviewers calibrated to your target journal.
+
+**What you type:** `/review --peer JHR paper/main.tex`
+
+**What happens behind the scenes:** The editor does a desk review --- checks scope, assigns each referee a disposition (Credibility, Policy, Skeptic, etc.) and pet peeves that shape their review personality. Two blind referees then review independently: a domain-referee (subject expertise) and a methods-referee (empirical methods). Neither sees the other's report. In round 1 both read a fenced copy of the manuscript outside the repository, so earlier verdicts in `quality_reports/reviews/` can't anchor them.
+
+**What you see:** An editorial decision that classifies every concern as FATAL, ADDRESSABLE, or TASTE:
+
+```markdown
+# Editorial Decision --- Journal of Human Resources
+**Decision:** Major Revisions
+
+## Referee 1 (domain-referee) --- Disposition: Policy
+- ADDRESSABLE: Missing discussion of policy implementation costs (Section 6)
+- ADDRESSABLE: Literature review omits Garcia & Santos (2024) on same population
+- TASTE: Prefer confidence intervals over p-values
+
+## Referee 2 (methods-referee) --- Disposition: Credibility
+- FATAL: Pre-trends test shows significant coefficient at t-2 (Figure 3)
+- ADDRESSABLE: Clustering at state level with 12 states --- use wild bootstrap
+- ADDRESSABLE: No sensitivity analysis (Rambachan & Roth 2023)
+
+## Action Items
+- MUST: Address pre-trends concern (fatal if unresolved)
+- MUST: Add wild bootstrap standard errors
+- SHOULD: Add sensitivity bounds
+- SHOULD: Cite Garcia & Santos (2024)
+```
+
+**What to do next:** Work through MUST items first. Use `/revise` to route each comment to the right agent --- new analysis goes to the coder, clarifications go to the writer, disagreements get flagged for your review. For more on the peer review architecture (dispositions, pet peeves, journal calibration), see [Agents](agents.qmd#peer-review).
+
+---
+
+## Your First Draft
+
+**What you type:** `/write intro`
+
+**What happens behind the scenes:** Claude reads your paper type (reduced-form, structural, descriptive, or theory+empirics), your strategy memo, and any existing sections. The writer drafts using paragraph-level argument moves --- each paragraph has one job:
 
 ```
-/discover interview
-  → /discover lit
-  → /discover data
-  → /strategize
-  → /analyze
-  → /write
-  → /review
-  → /submit
+Paragraph 1 [MOTIVATION]: Big question --- why this matters for policy
+Paragraph 2 [GAP]: What the literature hasn't answered
+Paragraph 3 [THIS PAPER]: "We estimate..." --- result preview with magnitude
+Paragraph 4 [IDENTIFICATION]: Source of variation, one-sentence design
+Paragraph 5 [PREVIEW]: Key finding with effect size
+Paragraph 6 [ROADMAP]: Section-by-section guide
 ```
 
-Enter at any stage if you already have material.
+A cleanup pass then strips 24 known AI writing patterns (hedging, filler phrases, over-signposting). The argument structure adapts to your paper type --- reduced-form leads with identification and result, structural leads with the model and counterfactual, descriptive leads with the data innovation and key fact.
 
-# Repository Fixtures
+**What you see:** A LaTeX section file saved to `paper/sections/intro.tex`, plus a claim-source map linking every numerical claim to a specific script and output file.
 
-The repo intentionally includes minimal smoke-test sources so the local toolchain can be checked before real content exists:
+**What to do next:** Review for accuracy and voice. If you have prior papers, run `/write style-guide [dir]` first to calibrate the writer to your voice. For all available sections and flags, see the [Command Reference](reference.qmd).
 
-- `paper/main.tex` and `paper/references.bib` for manuscript compilation
-- `paper/talks/full_talk.tex` for Beamer compilation
-- `paper/quarto/full_talk.qmd` for Quarto slide rendering
+---
 
-These are reference fixtures, not substantive research outputs.
+## Running the Full Pipeline
 
-# Command Walkthrough
+**What you type:** `/new-project [topic]`
 
-## `/discover`
+**What happens behind the scenes:** The pipeline runs through all five phases, pausing for your approval at each transition:
 
-Use it to define the question, synthesize literature, or assess datasets.
+1. **Discovery** --- librarian and explorer run in parallel, searching for literature and datasets. Their critics review coverage and feasibility. You see an annotated bibliography and ranked dataset list.
+2. **Strategy** --- the strategist classifies your paper type and designs the identification strategy. The strategist-critic runs a 4-phase adversarial review. You see a strategy memo with assumptions, pseudo-code, and a robustness plan.
+3. **Execution** --- the coder translates the strategy memo into numbered scripts; the writer drafts the manuscript from actual results. Both are reviewed by their paired critics. You see scripts, tables, figures, and LaTeX sections.
+4. **Review** --- the editor dispatches two blind referees. You see an editorial decision with classified concerns and action items.
+5. **Submission** --- the verifier runs a 10-check audit on the replication package. The final gate enforces score >= 95 with all components >= 80, plus the understanding gate: a passing `/explain` quiz for every script behind a paper exhibit (see [Checking the Paper](#sec-checking)).
 
-- `interview` — refine the clinical question
-- `lit` — build the evidence map
-- `data` — compare registries, EHR sources, cohorts, surveys, or trial datasets
-- `ideate` — generate new questions from a topic or dataset
+**What you see:** At each gate, a summary with scores and the next decision point. The pipeline never advances without your approval.
 
-## `/strategize`
+**What to do next:** Read the strategy memo carefully --- it becomes the contract the coder implements. Review referee reports as you would real ones. For details on any phase, see the [Command Reference](reference.qmd).
 
-Use it to pick the best study design or build a registration-ready protocol.
+---
 
-Typical outputs:
-- strategy memo
-- analysis plan
-- robustness / sensitivity plan
-- protocol or registry plan
+## Checking the Paper {#sec-checking}
 
-## `/analyze`
+**The critics judge quality. Four more commands check what they don't: house style, internal consistency, a close technical read, and whether you can explain the code.**
 
-Use it for script generation and publication outputs.
+| Command | What it checks | When to run it |
+|---------|----------------|----------------|
+| `/paper-format` | House style: floats at the end of `main.tex`, Table 1 as pre-treatment characteristics, canonical table and figure wrappers (INV-23/24/25) | While building tables and figures |
+| `/coherence` | Cross-references, citation keys, claim numbers against the tables they cite | Before commits; always before submission |
+| `/deepread` | A referee-grade technical read of every section | On a near-final draft |
+| `/explain [script]` | Whether you understand the code an agent wrote | After `/analyze`; required before `/submit` |
 
-Expected outputs:
-- baseline table
-- primary analysis tables
-- harms / complication summaries when relevant
-- Kaplan-Meier, forest, ROC, or other fit-for-purpose figures
+**`/paper-format`** audits by default and reports each violation with its invariant number. Its `scaffold` and `table1` modes build the end-of-paper float blocks and Table 1.
 
-## `/write`
+**`/coherence`** runs a deterministic parser whose findings are checkable --- a reference resolves or it doesn't, a number appears in the cited table or it doesn't. Major findings block. `--deep` adds a reasoning pass: a coherence-finder per check group, a skeptic that tries to refute each group's findings, and a consolidator that merges the survivors. Reasoning findings are advisory. `--fix` applies only unambiguous mechanical fixes and never edits a claim number.
 
-Use it to draft:
-- introduction
-- methods / strategy
-- results
-- discussion
-- conclusion
-- structured abstract
+**`/deepread`** fans commenters across every section, tries to refute each comment, and writes the survivors with an overall assessment to `quality_reports/deepread/`. It runs on Codex, so it costs no Claude tokens, and it needs the Codex CLI installed and signed in. It runs only when you type it. Start with `/deepread --dry-run` to see the projected cost.
 
-## `/review`
+**`/explain [script]`** is the understanding gate (INV-26). The explainer agent writes a delta-explainer (what the code does beyond the strategy memo, with a ledger of every sample restriction) and a five-question quiz with a separate answer key. Pass is 4 of 5 with Q1 correct. `/submit` blocks until every script behind a paper exhibit has a current explainer and a passing attempt. When a script changes, its explainer goes stale and the gate reopens. The gate is pass/fail and never enters the quality score; `/explain --status` shows coverage.
 
-Use it for:
-- proofread / structure review
-- study-design audit
-- code review
-- reporting-guideline audit
-- full peer-review simulation
+**`/dashboard`** puts the whole project on one page, `project_dashboard.html`: data, scripts, quality reports, plans, git history, literature. `scripts/generate_dashboard.py` writes the operational skeleton and Claude writes the research sections. `/dashboard refresh` updates it in place without overwriting what you wrote.
 
-## `/submit`
+---
 
-Use it to:
-- target journals honestly
-- assemble a submission package
-- audit reporting / ethics / disclosures
-- run the final score gate
+## Revising After Referee Reports
 
-# Medical-Specific Behaviors
+**What you type:** `/revise [referee-report.pdf]`
 
-This fork assumes:
-- reporting guidelines matter
-- ethics / consent / registration matter
-- harms matter
-- clinical significance matters as much as statistical significance
-- observational papers must not overclaim randomized evidence
+**What happens behind the scenes:** Each referee comment is classified into one of five categories and routed to the appropriate agent:
 
-# Peer Review Simulation
+| Classification | Routed to | Example |
+|---------------|-----------|---------|
+| NEW ANALYSIS | Coder (flagged for your approval first) | "Control for X" or "Show results by subgroup" |
+| CLARIFICATION | Writer | "Explain your exclusion restriction more clearly" |
+| REWRITE | Writer | "Restructure Section 4" |
+| DISAGREE | You (mandatory review) | "Your identification assumption is violated" |
+| MINOR | Writer | Typos, formatting, citation additions |
 
-`/review --peer [journal]` runs:
-1. editor desk review
-2. domain referee
-3. methods referee
-4. editorial decision
+**What you see:** A tracking document with counts and priorities, plus a draft point-by-point LaTeX response letter. DISAGREE items are always flagged --- Claude never autonomously pushes back on referees.
 
-Referees are drawn from medical-first dispositions:
-- Clinical
-- Methodological
-- Evidence
-- Ethical
-- Statistical
-- Translational
-- Skeptic
+**What to do next:** Review DISAGREE items and decide your response. Approve NEW ANALYSIS tasks before they execute. Run `/review --peer --r2` to simulate the next referee round with the same dispositions.
 
-# Tips
+---
 
-- Keep the domain profile current
-- State primary outcomes early
-- Make absolute risk interpretation explicit when possible
-- Do not skip harms tables for interventional work
-- Use `/review --reporting` before submission
+## Creating a Talk
+
+**A talk is not a paper read aloud --- it is a narrative with a different arc.** The storyteller agent builds format-aware slide decks that respect this distinction.
+
+**What you type:** `/talk create seminar`
+
+**What happens behind the scenes:** The storyteller reads your paper and builds a slide deck in the specified format (seminar: 25--35 slides, 30--45 min). It applies format-specific narrative arcs --- reduced-form talks lead with the policy question, structural talks build the model step by step, descriptive talks open with the data innovation. The storyteller-critic reviews for overflow, content fidelity, and narrative flow.
+
+**What you see:** A Quarto RevealJS `.qmd` file in `paper/quarto/` with speaker notes on every slide, plus a critic review report. Talk scores are advisory --- they do not block commits.
+
+**What to do next:** Review the slides against your paper. Run `/talk audit` to catch text overflow and sizing issues. Run `/talk compile` to build the HTML presentation. For Beamer LaTeX output, add `--beamer` --- that produces a `.tex` file in `paper/talks/` instead. For all format options, see the [Command Reference](reference.qmd).
+
+---
+
+## Session Guards
+
+**Two commands protect you from expensive mistakes.** Both write `.claude/state/session-guards.json`, and nothing clears that file automatically --- a guard stays on until you turn it off.
+
+`/freeze paper/` restricts edits to the directories you name --- here, only `paper/` --- and refuses to modify files anywhere else. Use it when you are polishing the paper and want scripts and data out of reach while your attention is there.
+
+`/careful` blocks destructive shell commands: `rm -rf`, `git reset --hard`, `git push --force`, `git clean -f`, and similar. It does not prompt before file writes. Use it before working on a critical branch, during final pre-submission edits, or any time a wrong command would cost more than the guard does.
+
+Both persist across conversations. Run `/freeze off` or `/careful off` when you are done --- an edit refused days later may be an old `/freeze` still in force.
+
+---
+
+## Quality Gates
+
+Three thresholds govern what actions the system allows:
+
+| Gate | Score required | What it means |
+|------|---------------|---------------|
+| **Commit** | >= 80 | `/tools commit` commits (with a notice when nothing has been scored yet) |
+| **PR** | >= 90 | Work can be opened as a pull request |
+| **Submission** | >= 95 + every component scored and >= 80 + the understanding gate | Work can be submitted to a journal |
+
+Scores are weighted aggregates of the critics' scores, computed by `scripts/score.py` from each critic's latest entry in the research journal. Most critics start at 100 and deduct for issues found. The strategist-critic gives a verdict instead (SOUND, MINOR ISSUES, MAJOR ISSUES, CRITICAL ERRORS), which maps to 95 / 85 / 65 / 40 for the aggregate. Components never scored drop out and the rest are renormalized. Only `/tools commit` blocks on the score; the git pre-commit hook checks the scaffold and lint, not the score.
+
+**Recovering from a low score:** Run `python3 scripts/score.py` to see the per-component table and every gate's status. Fix critical issues first (they carry the largest deductions). Re-run the relevant review to update the score. For the full scoring formula and component weights, see [Rules & Invariants](rules.qmd#sec-gates).
+
+---
+
+## Managing Long Sessions
+
+### Compaction discipline
+
+Borrowed from Goldsmith-Pinkham's Claude Code for Economists workflow:
+
+- **Manual `/compact` before natural stopping points**, not at the threshold. You control what gets summarized.
+- **Aim for 5–10 turn focused sessions.** Long sessions drift; short, scoped sessions keep output sharp.
+- **Start fresh between phases.** Don't carry "discovery residue" into execution.
+- **Before `/compact` or session end, run `/checkpoint`.** That persists state to memory, SESSION_REPORT, and the research journal — so the next session reads real context, not an auto-summary.
+
+### Rewind, correct, compact, or clear
+
+Choose the right context management action:
+
+- **Rewind** when Claude took a wrong approach -- removes the failed attempt from context entirely. Re-prompt with constraints upfront. Strictly superior to correction when the entire approach was wrong.
+- **Correct** when the approach was right but a detail was wrong ("use state-level clustering") -- the context of the prior attempt is useful.
+- **Compact** when context is bloated but the current trajectory is correct.
+- **Clear** when you need a fresh start on a new task.
+
+Rewind keeps failed exploration out of context, saving tokens and avoiding confusion on subsequent turns.
+
+
+## Troubleshooting
+
+### LaTeX Won't Compile
+
+**Symptom:** `latexmk` or `xelatex` errors, missing packages.
+
+1. Check you have XeLaTeX and latexmk installed: `which xelatex latexmk`
+2. `paper/latexmkrc` configures TEXINPUTS and BIBINPUTS automatically
+3. Missing package? Install via TeX Live: `tlmgr install [package]`
+4. On Overleaf: set compiler to XeLaTeX via Menu > Compiler (Overleaf reads `latexmkrc` automatically)
+
+### Hooks Not Firing
+
+**Symptom:** No file protection or context survival.
+
+1. Read the session-start notice: `hook-health.py` reports hooks that point at missing files, logged errors, and hooks that never run (see [Hooks & Automation](hooks.qmd#hook-health))
+2. Check `.claude/state/hook-log.jsonl` --- every hook logs there
+3. Run `python3 scripts/test_hooks.py`
+4. Ensure Python 3 (`which python3`) and Claude Code 2.1.295 or later (`claude --version`)
+5. Hook blocking an edit you want to make? See [Hooks & Automation](hooks.qmd#protect-files) for how to customize protected patterns.
+
+### Claude Ignores Rules
+
+**Symptom:** Claude doesn't follow conventions in `.claude/rules/`.
+
+1. Seven of the 13 rule files use `paths:` frontmatter and load only when Claude reads a matching file; the other six always load. Check that the rule's paths match your files
+2. Too many rules? Claude follows ~150 instructions reliably. Consolidate.
+3. Try: "Read `.claude/rules/[rule].md` and follow it for this task"
+
+### Context Lost After Compaction
+
+**Symptom:** Claude forgets what you were working on.
+
+1. Point Claude to the plan: "Read `quality_reports/plans/[latest].md`"
+2. Check the session report: "Read the latest entry in `SESSION_REPORT.md`"
+3. The `post-compact-restore.py` hook should print recovery info automatically. See [Hooks & Automation](hooks.qmd#post-compact-restore) for details.
+
+### Quality Score Too Low
+
+**Symptom:** Score stuck below 80, `/tools commit` refuses to commit.
+
+1. Run `python3 scripts/score.py` to see each component's score and what was left out
+2. Fix critical issues first (they cost the most points)
+3. Check per-component scores --- one weak component can drag down the aggregate
+
+---
+
+## Upgrading {#sec-upgrading}
+
+Run `/tools upgrade` to upgrade your project to the latest clo-author version. It shows you the plan before changing anything, then:
+
+- replaces `.claude/`, keeping your domain profile, custom journal profiles, and `settings.local.json`; anything you added to `settings.json` moves into `settings.local.json`
+- replaces the scaffold scripts in `scripts/` (files marked `clo-author: infrastructure`) and `scripts/deepread_prompts/`
+- copies `.githooks/` and runs `scripts/install-hooks.sh`
+- copies `paper/preambles/header.tex` only if you have none, and adds new `templates/` files (asking before overwriting changed ones)
+- runs `python3 scripts/check_scaffold.py` and `python3 scripts/test_hooks.py`, then reports what changed
+
+::: {.callout-note}
+**Your files are safe.** The upgrade never touches your analysis scripts (anything without the infrastructure marker), `paper/` (beyond adding a missing `header.tex`), `data/`, `explorations/`, `quality_reports/`, CLAUDE.md, or your bibliography.
+:::
+
+**Manual alternative:** Download the [latest release](https://github.com/hugosantanna/clo-author/releases), replace `.claude/`, `.githooks/`, and the marked scripts in `scripts/` with the new ones, then run `scripts/install-hooks.sh` and `python3 scripts/check_scaffold.py`. Your CLAUDE.md stays yours --- the infrastructure reads whatever paths you have there.

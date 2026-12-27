@@ -1,9 +1,13 @@
 ---
 name: talk
-description: Create and audit presentations (Beamer or Quarto RevealJS). Combines talk creation, visual audit, and compilation. Replaces /create-talk, /visual-audit, /compile-latex (for talks).
-argument-hint: "[mode: create | audit | compile] [format: job-market | seminar | short | lightning] [--quarto] [file path]"
-allowed-tools: Read,Grep,Glob,Write,Edit,Task,Bash
+description: "Clinical talk. Lead with the question, design and absolute effects. Include uncertainty, limitations and harms."
+argument-hint: "[mode: create | audit | compile] [format: job-market | seminar | short | lightning] [--beamer] [file path]"
+allowed-tools: Read,Grep,Glob,Write,Edit,Agent,Task,Bash
 ---
+
+**Clinical scope.** Lead with the question, design and absolute effects. Include uncertainty, limitations and harms.
+
+Read `.claude/references/clinical-workflow.md` and `.claude/references/medical/skills/talk.md`. Follow the clinical design first. Use specialized methods below only when justified by the protocol. Preserve the 26.09 file paths, output formats and gates.
 
 # Talk
 
@@ -15,8 +19,8 @@ Create, audit, or compile presentations (Beamer or Quarto RevealJS).
 
 ## Modes
 
-### `/talk create [format]` — Create Beamer Talk
-### `/talk create [format] --quarto` — Create Quarto RevealJS Talk
+### `/talk create [format]` — Create Quarto RevealJS Talk (default)
+### `/talk create [format] --beamer` — Create Beamer Talk
 
 Generate a presentation from the paper.
 
@@ -26,7 +30,7 @@ Generate a presentation from the paper.
 
 | Format | Slides | Duration | Content Scope |
 |--------|--------|----------|---------------|
-| job-market (full-length compatibility mode) | 40-50 | 45-60 min | Full story, all results, mechanism, robustness |
+| job-market | 40-50 | 45-60 min | Full story, all results, mechanism, robustness |
 | seminar | 25-35 | 30-45 min | Motivation, main result, 2 robustness, conclusion |
 | short | 10-15 | 15 min | Question, method, key result, implication |
 | lightning | 3-5 | 5 min | Hook, one result, so-what |
@@ -35,9 +39,9 @@ Generate a presentation from the paper.
 
 **Step 1: Parse Arguments**
 
-- **Format** (required): `job-market` | `seminar` | `short` | `lightning` (`job-market` is the compatibility label for a full-length / grand-rounds style talk)
+- **Format** (required): `job-market` | `seminar` | `short` | `lightning`
 - **Paper path** (optional): defaults to `paper/main.tex`
-- **Engine**: Beamer (default) or Quarto RevealJS (`--quarto`)
+- **Engine**: Quarto RevealJS (default) or Beamer (`--beamer`)
 - If no format specified, ask the user.
 
 **Step 2: Dispatch Storyteller**
@@ -51,9 +55,9 @@ The Storyteller follows these design principles:
 - **Transition slides between major sections** — signal where the talk is going
 - **All claims must appear in the paper** — the paper is the single source of truth; never add results or claims that are not in the manuscript
 
-Compile with XeLaTeX (Beamer) or `quarto render` (Quarto).
+Compile with `quarto render` (Quarto) or XeLaTeX (Beamer).
 
-Save to `paper/talks/[format]_talk.tex` (Beamer) or `paper/quarto/[format]_talk.qmd` (Quarto).
+Save to `paper/quarto/[format]_talk.qmd` (Quarto, default) or `paper/talks/[format]_talk.tex` (Beamer).
 
 **Step 3: Dispatch Storyteller-Critic**
 
@@ -101,9 +105,9 @@ Run visual quality checks:
 
 ### `/talk compile [file]` — Compile Talk
 
-3-pass XeLaTeX compilation for Beamer:
+Automated compilation via latexmk:
 ```bash
-cd paper/talks && TEXINPUTS=../preambles:$TEXINPUTS xelatex -interaction=nonstopmode [file]
+cd paper/talks && latexmk [file]
 ```
 
 For Quarto:
@@ -113,12 +117,27 @@ cd paper/quarto && quarto render [file]
 
 ---
 
+## Bundled Resources
+
+| Resource | Path | What It Contains |
+|----------|------|-----------------|
+| Narrative arcs | `talk/templates/narrative-arcs.md` | Paper-type-specific story structures (reduced-form, structural, theory+empirics, descriptive) with pacing and audience calibration |
+| Format constraints | `talk/templates/format-constraints.md` | Slide counts, durations, per-format rules for all 4 formats |
+| Quarto scaffold | `talk/templates/quarto-scaffold.qmd` | RevealJS skeleton with YAML config, section dividers, figure/equation slots (default) |
+| Beamer scaffold | `talk/templates/beamer-scaffold.tex` | Minimal Beamer skeleton with standard sections (use with `--beamer`) |
+| Slide design | `talk/references/slide-design-principles.md` | Visual design principles: font sizes, colors, builds, rhythm |
+| Gotchas | `talk/gotchas.md` | Known failure points and edge cases |
+
+The Storyteller agent reads these resources before building slides. The narrative arc determines the slide sequence; the format constraints determine scope.
+
+---
+
 ## Principles
 
 - **Paper is authoritative.** Every claim must appear in the paper.
 - **Figures over tables.** Audiences absorb figures instantly. Put regression tables in backup slides for Q&A.
 - **Less is more.** Especially for short and lightning formats — ruthlessly cut.
 - **One idea per slide.** If you need a second point, make a second slide.
-- **Audience calibration.** Full-length / `job-market` = comprehensive invited talk or grand rounds. Seminar = standard research talk. Short = method and key finding. Lightning = sell the idea in one breath.
+- **Audience calibration.** Job market = demonstrate rigor and command of the literature. Seminar = sell the interesting result. Short = method and key finding. Lightning = sell the idea in one breath.
 - **Advisory scoring.** Talk scores don't block commits.
 - **Worker-critic pairing.** Storyteller creates, storyteller-critic critiques. Never skip the review.

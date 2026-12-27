@@ -213,14 +213,14 @@ The auditor should return a structured report with:
 Use this prompt verbatim if you want another agent to perform the audit:
 
 > Audit commit `9f8a6f7` in this repository.
->  
+>
 > First read:
 > - `PLAN _REFACTOR.md`
 > - `quality_reports/session_logs/2026-04-08_medical-refactor-audit-handoff.md`
 > - `quality_reports/session_logs/2026-04-08_medical-refactor-audit-instructions.md`
->  
+>
 > Then audit whether commit `9f8a6f7` correctly refactors the runtime from economics/social-science defaults to medical-first pulmonary medicine defaults.
->  
+>
 > Focus on:
 > 1. alignment with the approved plan plus agreed critical gaps,
 > 2. internal consistency of active `.claude` runtime files,
@@ -228,10 +228,10 @@ Use this prompt verbatim if you want another agent to perform the audit:
 > 4. consistency of the reviewer taxonomy across editor/referee/journal-profile files,
 > 5. consistency between runtime, docs, fixtures, and the handoff document,
 > 6. whether `.claude/references/journal-profiles.html` is a meaningful stale artifact.
->  
+>
 > Report only high-confidence findings with concrete evidence.
 > Distinguish actual defects from stylistic preferences.
->  
+>
 > Output a structured audit with:
 > - overall verdict (`PASS`, `PASS WITH RISKS`, or `FAIL`),
 > - findings grouped by severity,

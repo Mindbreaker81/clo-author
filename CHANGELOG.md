@@ -2,9 +2,295 @@
 
 All notable changes to the Clo-Author are documented here.
 
+**Versioning:** CalVer (YY.MM) — one version per month maximum. Git commits provide granularity within a release. Releases before 26.05 used semver tags.
+
 ---
 
-## [3.1.1] — 2026-03-24
+## [26.09] — September 2026
+
+Rebuilt for Opus 5.5 and current Claude Code. Scripts now enforce the gates, so the model no longer does that arithmetic. Hooks that had been failing silently now run, and say so when they break. Rules state goals instead of steps, and load only when relevant. This release also includes the June–August work: the paper house style, `/coherence`, `/deepread`, and `/explain`. Requires Claude Code 2.1.295 or later.
+
+### Scripts enforce the gates
+
+- **`scripts/score.py`** computes the weighted aggregate, renormalizes over scored components, maps strategist verdicts to points, and evaluates the commit (80), PR (90), and submission gates. Submission needs 95, every component ≥ 80, and the understanding gate. `quality-gates.json` is the single source for the numbers. On a new project with nothing scored yet, the commit gate passes with a notice.
+- **`scripts/pipeline.py`** checks each agent's REQUIRES/PRODUCES from `permissions.md` before and after dispatch. It derives `pipeline_state.json` from the research journal and flags HIGH-PERF / FRICTION / escalation traces.
+- **`scripts/verify.py`** runs the verifier's mechanical checks: compile, file integrity, freshness, script inventory, dependencies, master run, exhibit cross-reference, and INV-26. Exhibits are traced to scripts under either Output Organization layout.
+- **`scripts/paper_coherence.py`** (INV-5 abstract length, INV-24 Table 1 columns), **`scripts/style_metrics.py`** (the writer-critic's countable deductions), and **`scripts/check_scaffold.py`** (broken references, missing hook files, weight disagreements, malformed frontmatter, the always-loaded budget).
+- **Pre-commit gate** (`scripts/install-hooks.sh`, once per clone): blocks on scaffold errors, failing hook or script tests, and HIGH lint findings in staged scripts. Bypass with `SKIP_GATE=1`.
+
+### Hooks that run, and fail loudly
+
+- `post-edit-lint` read an environment variable Claude Code never sets, and `post-compact-restore` checked `type` instead of `source`. Both had been dead for months. Both now work: lint findings reach Claude as `additionalContext`, and context is restored after compaction and resume.
+- Every hook runs through `.claude/hooks/_hooklib.py`. Each run ends as acted, skipped, or error, is logged to `.claude/state/hook-log.jsonl`, and a missing payload field is an error rather than a silent skip. `hook-health.py` reports dead or erroring hooks at session start. `scripts/test_hooks.py` covers all of them.
+- **Guards fail closed.** `protect-files` and `session-guard` set `"onFailure": "block"`. A guard that crashes now blocks the call; before, it let the call through.
+
+### Consistent, lighter rules
+
+- **Contradictions resolved.** `paper-organization.md` is the single source for Table 1, wrappers, and section order. Submission is 95 everywhere. strategist-critic now gives a verdict, and SOUND or MINOR ISSUES lets execution start. The 120% weight sum with theory is explained. No rule names a nonexistent agent.
+- **Path-scoped rules.** Paper, revision, and pipeline rules load when matching files are read. Instructions loaded every session dropped from 1,817 to 679 lines.
+- The LaTeX preamble moved to `paper/preambles/header.tex`. The `html-dashboard.md` rule is gone; `/dashboard` runs `generate_dashboard.py`.
+
+### Written for current models
+
+- **Plan mode** gates multi-agent pipeline runs and many-file changes, not every non-trivial task. `/new-project` keeps it.
+- **PDFs** are read directly with page ranges; the 5-page chunking protocol is gone.
+- **Effort per agent:** `high` for strategist, theorist, their critics, methods-referee, and editor; `low` for the narrow checkers. `model: inherit` everywhere.
+- `/deepread` and `/new-project` run only when you type them. The orchestrator can dispatch only registry agents. `/review --peer` round 1 gives referees a fenced copy of the manuscript.
+
+### New skills and agents (June–September)
+
+- **`/paper-format`** applies the mandatory paper house style (INV-23/24/25): floats at the end, Table 1 as pre-treatment characteristics, and canonical wrappers.
+- **`/coherence`** audits a paper's internal consistency. Layer 1 is a deterministic parser; `--deep` adds reasoning finders (one `coherence-finder` definition, run per check group) with a batched `coherence-skeptic`.
+- **`/deepread`** runs a deep technical read on Codex at no Claude token cost. Its prompts live in `scripts/deepread_prompts/`.
+- **`/explain`** checks that you understand agent-written analysis code: an explainer, a 5-question quiz, and the INV-26 understanding gate at `/submit`.
+- **`/dashboard`** gains a pipeline section and no longer overwrites hand-written sections.
+- Roster: 25 agents, 18 skills.
+
+### Also
+
+- MIT `LICENSE` with fork attribution. Personal permissions moved to the gitignored `settings.local.json`, plus a deny list (push to upstream, force push, hard reset, `rm -rf`).
+- Fixed `/deepread`'s frontmatter, which left its description empty. `check_scaffold.py` now catches that shape.
+- **`/tools upgrade`** now carries the scaffold scripts (files marked `clo-author: infrastructure`), `.githooks/`, and a missing preamble. It moves your `settings.json` additions into `settings.local.json` instead of restoring the old file over the new hooks.
+- `/freeze` and `/careful` were documented as resetting when the conversation ends. They actually stay on until you turn them off, and the docs now say so.
+
+---
+
+## [26.05] — May 2026
+
+### HTML Report Pipeline
+
+Two Python generators produce self-contained interactive HTML from agent markdown output:
+
+- **`scripts/generate_dashboard.py`** — project-level overview (manuscript sections, data, code, quality scorecard, review history, active plans)
+- **`scripts/generate_html_report.py`** — 5 detail report subcommands (peer-review, code-audit, strategy-review, quality-gate, literature)
+
+Shared design system in `templates/html/base/` (styles.css + components.js). Dark mode, print support, collapsible sections, filter engine.
+
+### MAS Evolution v2
+
+Five architectural phases drawn from OxyGent, LangGraph, Data-to-Paper, MAR, and Cunningham's Referee 2:
+
+- **Permission Registry** — centralized agent registry (`permissions.md`) replacing hardcoded dispatch tables. Adding a new agent is a one-file change.
+- **Lifecycle Validation** — PRE-dispatch and POST-completion handoff checks with fail-fast (`lifecycle.md`)
+- **Writer Evolution** — writer-critic rebuilt with 8 categories (voice fidelity, claim-source traceability INV-22). Writer hard gates: refuses Results without tables, refuses drafting without style guide, section-level approval checkpoints.
+- **Cold-Read Critics** — all 7 critics evaluate blind (no round history). Dual-critic dispatch for gate artifacts.
+- **Pipeline Checkpointing** — structured JSON state (`pipeline_state.json`) survives sessions. Execution traces with Mermaid graphs.
+- **Learning Loop** — post-pipeline pattern detection (HIGH-PERF, FRICTION, ESCALATION). Learning promotion after 3+ project validation.
+
+### Skill-Centric Restructure
+
+Skills are now rich directories — not thin dispatchers. Each skill folder contains templates, gotchas, references, and config. Agents slimmed to identity + voice + constraints only.
+
+- **76 new template/reference/config files** across 13 skill folders
+- **15 agents slimmed** (total lines: 4,454 → 1,898, −57%)
+- **Three-level progressive loading:** metadata (always) → SKILL.md (on trigger) → templates (on demand)
+- **Gotchas as first-class content** — every skill documents known failure points
+
+### Session-Scoped Guards
+
+- `/freeze [dirs]` — blocks Edit/Write outside specified directories for the session
+- `/careful` — blocks destructive bash commands for the session
+- `session-guard.py` PreToolUse hook enforces both; zero overhead when inactive
+
+### Quarto-First Talks
+
+`/talk create` now defaults to Quarto RevealJS. Beamer available via `--beamer` flag.
+
+### Guide Site
+
+9 pages rewritten with guide-writer voice (bold openings, problem-solution arcs, progressive disclosure). Migrated to thariqs aesthetic (ivory/clay/serif). agents.qmd compressed 603 → 205 lines. Skill-folder architecture documented. Nav reordered for user journey.
+
+### Also
+
+- CalVer adoption (YY.MM)
+- Rewind strategy added to workflow.md
+- `pre-compact.py` exit code fix (was blocking compaction)
+
+---
+
+## [26.04.3] — 2026-04-17 — Theorist Pair, Personal Style Guide, Checkpoint
+
+Three feature additions inspired by parallel work in the Claude-Code-for-economists space (Goldsmith-Pinkham's Markus Academy series) and by a theorist pair developed in the bad-controls project. Generalized and wired into the scaffold.
+
+### Theorist + theorist-critic pair
+
+A first-class pair for formal theory sections — assumptions, definitions, lemmas, theorems, and proofs calibrated to top methods journals (*Econometrica*, *Journal of Econometrics*, *Quantitative Economics*, *Annals of Statistics*).
+
+- **theorist agent** drafts identification results, consistency, asymptotic normality, influence functions, DML, bootstrap validity, test properties, and comparative-static propositions. Paper-type aware — activates for econometric methods, theory+empirics, structural identification, and methodological reduced-form papers.
+- **theorist-critic** reviews through 4 sequential phases with early-stop on critical gaps: (1) triage claim type, (2) proof validity (logical, measurability, expansions, identification, asymptotic distribution), (3) assumption minimality + statement calibration + notation, (4) citations + linkage + polish. Deduction rubric: -20 per logic gap, -25 circular, -15 overclaim, etc.
+- **Generalized citation anchors** — a new `Theoretical Foundational References` table in `.claude/references/domain-profile.md` parameterizes the anchor list; fallback defaults baked into the agent cover DiD, IV, RDD, DML, semiparametric efficiency, GMM, bootstrap, etc.
+- **Authorship-aware calibration** — a `Paper Author Team` table in the domain profile lets the theorist-critic avoid lecturing authors on results they themselves wrote.
+- Scoring: 20% weight in the aggregate when a theory section is present; renormalized otherwise.
+- Activation: `/strategize theory [target]` for creation, `/review --theory [target]` for audit, conditional activation in `/new-project` Phase 2.
+
+### Personal style guide
+
+A `/write style-guide [paper-dir]` mode that extracts the user's writing voice from their prior papers, then feeds that voice back to the writer on every subsequent invocation.
+
+- Discovers `.tex`/`.pdf` corpus in the target directory (default `master_supporting_docs/`)
+- Strategic sampling: full intros, first two paragraphs of each major section, abstract, conclusion, 5–10 results-section paragraphs per paper
+- Extracts quantitative patterns (sentence-length distribution, passive/active ratio, em dash rate) and qualitative patterns (paragraph openings, section openings, lexicon used/avoided, hedging, comparison style, citation split, tone markers)
+- Self-citation check surfaces author self-citations missing from `Bibliography_base.bib`
+- Writes to `.claude/references/personal-style-guide.md` with quoted examples — never invents patterns
+- Writer auto-loads the guide if real content is present; voice guide overrides generic academic defaults but never INV-1..21
+
+### Compaction discipline + scaffold-friendly `/checkpoint`
+
+Codifies compaction hygiene and adds a project-level session-handoff skill.
+
+- **Compaction discipline** (`workflow.md` Section 5): manual `/compact` at natural stopping points over auto-compression; 5–10 turn focused sessions; `/checkpoint` before `/compact` or session end; Session Recovery now starts at Step 0 — read recent checkpoint artifacts before the plan.
+- **`/checkpoint` skill** — scaffold-friendly port:
+  - Core (always on, fork-friendly): auto-memory updates, `SESSION_REPORT.md` append, `quality_reports/research_journal.md` append, git-state snapshot
+  - Obsidian integration (gated): activates only when `.claude/state/obsidian-config.md` exists AND Obsidian MCP is connected; otherwise skipped silently
+  - `--setup-obsidian` walks user through creating config from the example template
+  - Project-level skill takes precedence over user-level one inside clo-author
+- Meta-governance compliance: `.claude/state/*` gitignored, `*.example` whitelisted — fork users get the template, user-specific paths stay local
+
+### Files touched
+- Agents: `theorist.md`, `theorist-critic.md` (new); `writer.md` (style-guide loading + Style Extraction Mode)
+- Rules: `agents.md`, `quality.md`, `workflow.md`
+- References: `domain-profile.md` (Theoretical Foundational References + Paper Author Team), `personal-style-guide.md` (new)
+- Skills: `strategize/SKILL.md` (theory mode), `review/SKILL.md` (--theory flag), `new-project/SKILL.md` (conditional dispatch), `write/SKILL.md` (style-guide mode), `checkpoint/SKILL.md` (new)
+- State: `obsidian-config.md.example` (new template)
+- `.gitignore`, `CLAUDE.md`
+
+---
+
+## [26.04.2] — 2026-04-11 — Modern LaTeX Stack
+
+Modernizes the LaTeX infrastructure: automated builds, modern table engine, smart cross-references, and CI compilation. All changes are Overleaf-compatible.
+
+### latexmk Build System
+- **`paper/latexmkrc`** configures XeLaTeX, TEXINPUTS, BIBINPUTS — replaces manual 4-command build
+- **`paper/talks/latexmkrc`** for talk compilation
+- One command: `cd paper && latexmk main.tex` (handles multi-pass + biber automatically)
+- No dot prefix (Overleaf reads `latexmkrc` automatically)
+- Updated: CLAUDE.md, verifier, `/tools compile`, `/talk compile`
+
+### tabularray
+- Added `tabularray` with `booktabs` and `siunitx` libraries to reference preamble
+- **Hand-written tables** use `tblr`/`talltblr` (modern key-value interface for captions, notes, rules)
+- **R/Python/Julia output** continues exporting bare `tabular` wrapped with `threeparttable`
+- Both approaches documented in content-standards.md with examples
+- INV-1 updated to accept both `threeparttable` and `talltblr`
+
+### cleveref
+- Added `\usepackage[nameinlink]{cleveref}` after `hyperref` in reference preamble
+- `\cref{fig:x}` auto-generates "Figure 1" — eliminates `Figure~\ref{}` boilerplate
+- INV-10 updated: `hyperref` second-to-last, `cleveref` last
+- Writer-critic deducts for missing `cleveref` (-2) and manual `\ref{}` patterns (-1 each)
+
+### microtype Promotion
+- Promoted from Recommended to Required in working-paper-format.md
+- Writer-critic now deducts -2 for missing `microtype`
+
+### GitHub Actions CI
+- New `.github/workflows/compile-paper.yml` — compiles paper on push/PR to `paper/**`
+- Uses `xu-cheng/latex-action@v3` with XeLaTeX
+- Uploads compiled PDF as artifact
+
+---
+
+## [26.04.1] — 2026-04-09 — Enforcement Layer
+
+Adds hard mechanical enforcement underneath the existing creative orchestration. Agents still do judgment work; the new layer catches grep-able violations before judgment is even needed. Inspired by contract-driven, grep-verified patterns from defensive engineering.
+
+### Content Invariants
+- **21 numbered non-negotiable rules** in `.claude/rules/content-invariants.md`
+- Consolidates scattered rules from `content-standards.md`, `working-paper-format.md`, and coding standards into one canonical reference
+- Paper (INV-1–13): threeparttable with notes, booktabs only, no ggplot titles, biblatex+biber, abstract ≤150 words, numbers match tables exactly, notation consistency, causal claims require identification
+- Code (INV-14–19): set.seed at top, packages at top, no absolute paths, no growing vectors, no prohibited functions
+- Talk (INV-20–21): notation matches paper, every slide claim traceable to manuscript
+- writer-critic, coder-critic, storyteller-critic, verifier all updated to cite invariant numbers (e.g., "violates INV-3")
+
+### Pre-Flight Reports
+- **Strategist** must output a Pre-Strategy Report proving it read literature review, data assessment, research spec, and domain profile before designing any strategy
+- **Coder** must output a Pre-Code Report proving it read strategy memo and established paper-to-code naming map before writing any code
+- Both agents and both skills (`/strategize`, `/analyze`) updated with mandatory structured first output
+- If an input is missing, the agent says so explicitly instead of silently assuming
+
+### Grep-Based Linter (`/tools lint`)
+- New `/tools lint [file|dir]` subcommand — mechanical pre-check for R/Python/Julia scripts
+- 20 checks across R (12), Python (6), Julia (3) + shared absolute-path detection
+- Patterns: `setwd()`, `rm(list=ls())`, `T`/`F`, `sapply()`, `<<-`, `attach()`, missing `set.seed()`, late `library()`, `os.chdir()`, wildcard imports, bare `except:`, prohibited packages, and more
+- Portable macOS/Linux (BSD grep -E, no Perl regex required)
+- `/review --code` now runs lint as Step 1 before dispatching coder-critic
+- New files: `.claude/hooks/lint-scripts.sh` (linter), `.claude/hooks/post-edit-lint.sh` (hook wrapper)
+
+### Decision Records
+- ADR-style records at the two stages where real choices happen:
+  - **Discovery** (`/discover interview`): why this research question over alternatives
+  - **Strategy** (`/strategize`): why this identification method over alternatives
+- Each record captures: what was chosen, what was rejected and why, key assumptions, what would invalidate the decision
+- Shared template: `templates/decision-record.md`
+- Saves to `quality_reports/decisions/`
+
+### PostToolUse Lint Hook
+- Auto-lints R/Python/Julia files on every Edit/Write operation
+- Advisory (exit 0) — shows warnings immediately without blocking
+- Skips `.claude/` internals
+- Wired into `.claude/settings.json` as PostToolUse hook
+
+---
+
+## [26.04] — 2026-04-08 — Paper-Type Architecture
+
+Every agent now knows whether it's working on a reduced-form, structural, theory+empirics, or descriptive paper — and adapts accordingly.
+
+### Paper-Type Awareness (7 agents rewritten)
+- **Writer** rebuilt around paragraph-level argument moves (motivation, result, mechanism, qualification). Section templates for all 4 paper types with design-specific guidance (DiD/IV/RDD/event study for reduced-form; model+estimation+counterfactuals for structural; predictions+tests for theory+empirics; construction+validation for descriptive)
+- **Writer-critic** upgraded to 8 check categories including paper-type coherence, results narration quality, and design-specific completeness tables
+- **Strategist** expanded from reduced-form-only to full coverage: structural estimation strategy (model specification, parameter identification, estimation method, counterfactual design), theory+empirics (testable predictions, mapping to data), descriptive/measurement (construct validity, validation plan)
+- **Strategist-critic** expanded with structural checklists (model specification, parameter identification, model fit, counterfactual credibility), theory+empirics checks (prediction sharpness, test power, honesty assessment), descriptive checks (construct validity, causal language)
+- **Coder** rebuilt with engineering discipline: paper-to-code naming maps, numbered script structure, function-per-file, structural estimation implementation patterns (MLE/GMM/SMM/BLP), Monte Carlo simulation structure
+- **Coder-critic** expanded to 16 check categories, adding numerical discipline (float guards, CDF clamping, inverse link protection, pre-allocation), structural code checks (convergence, multiple starts), and prohibited patterns table
+- **Methods-referee** expanded with paper-type-specific evaluation dimensions and scoring rubrics for each type
+
+### Numerical Discipline (new in Coder + Coder-critic)
+- Float comparison guards (no `==` on floats)
+- CDF clamping to [0, 1], inverse link protection
+- Integer literals (`1L`, `seq_len(n)`)
+- Pre-allocation (no growing lists in loops)
+- Bootstrap/parallel patterns with proper seed handling
+
+### Scope: Back to Economics
+- Reverted scope from "empirical social science" to economics — the pipeline's agents, rules, and section templates are built for economics and that's what they should claim
+- Other fields (finance, accounting, marketing, management) can adapt by customizing the domain profile and journal profiles
+- Non-economics journal profiles retained — they're useful reference data for adjacent fields that use similar methods
+
+### Profile-Aware Table Standards
+- Significance stars are now journal-dependent, not hardcoded
+- AEA journals (AER, AEJ:Applied, AEJ:Policy, AER:Insights): no significance stars per current AEA style guide
+- All other journals: stars acceptable (default for working papers)
+- Journal profiles now include `Table format` field for overrides
+
+### Working Paper Format: Required vs. Recommended
+- Split "Key Design Decisions" table into Required (blocking) and Recommended (advisory)
+- Required: document class, margins, double-spacing, biblatex+biber, booktabs, hyperref last
+- Recommended: lmodern, microtype, citation color, captionsetup, hidelinks
+- Writer-critic deductions adjusted: recommended items are advisory, not blocking
+
+### Compilation Alignment
+- Fixed bibtex→biber mismatch: CLAUDE.md and tools/SKILL.md now match working-paper-format.md
+- Fixed remaining uppercase paths in tools/SKILL.md (Paper→paper, Talks→paper/talks, Preambles→preambles)
+
+### Dead Code Removal
+- Deleted `scripts/quality_score.py` (761 lines targeting nonexistent Quarto/Slides/ directories)
+- Deleted `scripts/sync_to_docs.sh` (92 lines targeting nonexistent deployment structure)
+- Removed stale `sync_to_docs.sh` permissions from settings.json
+- Added `biber` permission to settings.json
+
+### README Honesty
+- "turns your terminal into a research assistant" → "scaffold for empirical economics research"
+- "works autonomously" → removed; describes the plan-approve-review loop
+- "Realistic Peer Review Simulation" → "Simulated Peer Review"
+- "calibrated referee pools" → "configured referee pools"
+- Dropped unverifiable "71% fewer tokens" claim
+- Added Limitations section
+
+---
+
+## [26.03.6] — 2026-03-24
 
 ### Output Organization
 - Added `Output Organization` setting to CLAUDE.md (by-script or by-purpose)
@@ -20,11 +306,11 @@ All notable changes to the Clo-Author are documented here.
 
 ---
 
-## [3.1.0] — 2026-03-23
+## [26.03.5] — 2026-03-23
 
-### Skill Detail Restoration — v1.0 Depth Returns to v3.0
+### Skill Detail Restoration — 26.02.1 Depth Returns to 26.03.4
 
-The v2.0→v3.0 consolidation accidentally stripped practical detail from 6 skills. This release restores all 22 lost items while keeping the v3.0 structure.
+The 26.03 to 26.03.4 consolidation accidentally stripped practical detail from 6 skills. This release restores all 22 lost items while keeping the 26.03.4 structure.
 
 **`/discover`:**
 - Restored proximity scoring (1-5 scale) for literature papers
@@ -73,11 +359,11 @@ The v2.0→v3.0 consolidation accidentally stripped practical detail from 6 skil
 
 ---
 
-## [3.0.0] — 2026-03-20
+## [26.03.4] — 2026-03-20
 
-### Scope Expansion: Empirical Social Science
-- clo-author now targets all empirical social science fields: economics, finance, marketing, management, accounting, public policy
-- Updated meta-governance to reflect this scope (no longer claims biology/physics/CS generality)
+### Scope Clarification
+- clo-author is built for empirical economics; adaptable to adjacent fields (finance, accounting, marketing, management) via domain profile
+- Updated meta-governance to reflect this scope
 - Institution updated from Emory to UAB
 
 ### Peer Review Simulation — Complete Redesign
@@ -127,11 +413,11 @@ The v2.0→v3.0 consolidation accidentally stripped practical detail from 6 skil
 - Added `[YOUR FIELD]` placeholder to CLAUDE.md and starter prompt
 - Agent prompts made field-neutral — read field from `.claude/references/domain-profile.md` (defaults to economics)
 - Deleted archived agents (16 files) and archived skills (20+ files)
-- Guide and documentation fully updated for v3.0
+- Guide and documentation fully updated for 26.03.4
 
 ---
 
-## [2.0.3] — 2026-03-07
+## [26.03.3] — 2026-03-07
 
 ### Working Paper Format Rule
 
@@ -141,7 +427,7 @@ The v2.0→v3.0 consolidation accidentally stripped practical detail from 6 skil
 
 ---
 
-## [2.0.2] — 2026-03-07
+## [26.03.2] — 2026-03-07
 
 ### Figures & Tables Rules
 
@@ -151,7 +437,7 @@ The v2.0→v3.0 consolidation accidentally stripped practical detail from 6 skil
 
 ---
 
-## [2.0.1] — 2026-03-05
+## [26.03.1] — 2026-03-05
 
 ### Cross-Language Replication
 
@@ -163,7 +449,7 @@ The v2.0→v3.0 consolidation accidentally stripped practical detail from 6 skil
 
 ---
 
-## [2.0.0] — 2026-03-05
+## [26.03] — 2026-03-05
 
 **The Great Restructure.** 16-agent worker-critic system, journal-calibrated referees, consolidated rules, 6-page guide with command reference dictionary.
 
@@ -222,7 +508,7 @@ The v2.0→v3.0 consolidation accidentally stripped practical detail from 6 skil
 
 ---
 
-## [1.0.1] — 2026-02-25–26
+## [26.02.2] — 2026-02-25–26
 
 ### Adversarial Architecture
 
@@ -236,7 +522,7 @@ The v2.0→v3.0 consolidation accidentally stripped practical detail from 6 skil
 
 ---
 
-## [1.0.0] — 2026-02-08–15
+## [26.02.1] — 2026-02-08–15
 
 ### Research Workflow
 
@@ -257,7 +543,7 @@ The v2.0→v3.0 consolidation accidentally stripped practical detail from 6 skil
 
 ---
 
-## [0.1.0] — 2026-02-06–07
+## [26.02] — 2026-02-06–07
 
 ### Initial Release
 
@@ -270,9 +556,21 @@ The v2.0→v3.0 consolidation accidentally stripped practical detail from 6 skil
 
 ---
 
-[2.0.2]: https://github.com/hugosantanna/clo-author/compare/v2.0.1...v2.0.2
-[2.0.1]: https://github.com/hugosantanna/clo-author/compare/v2.0.0...v2.0.1
-[2.0.0]: https://github.com/hugosantanna/clo-author/compare/v1.0.1...v2.0.0
-[1.0.1]: https://github.com/hugosantanna/clo-author/compare/v1.0.0...v1.0.1
-[1.0.0]: https://github.com/hugosantanna/clo-author/compare/v0.1.0...v1.0.0
-[0.1.0]: https://github.com/hugosantanna/clo-author/commits/v0.1.0
+<!-- Note: Releases before 26.05 used semver git tags. Comparison links below
+     reference those original tags, which remain in the repository. -->
+
+[26.05]: https://github.com/hugosantanna/clo-author/compare/v4.2.0...v4.3.0
+[26.04.3]: https://github.com/hugosantanna/clo-author/compare/v4.1.1...v4.2.0
+[26.04.2]: https://github.com/hugosantanna/clo-author/compare/v4.1.0...v4.1.1
+[26.04.1]: https://github.com/hugosantanna/clo-author/compare/v4.0.0...v4.1.0
+[26.04]: https://github.com/hugosantanna/clo-author/compare/v3.1.1...v4.0.0
+[26.03.6]: https://github.com/hugosantanna/clo-author/compare/v3.1.0...v3.1.1
+[26.03.5]: https://github.com/hugosantanna/clo-author/compare/v3.0.0...v3.1.0
+[26.03.4]: https://github.com/hugosantanna/clo-author/compare/v2.0.3...v3.0.0
+[26.03.3]: https://github.com/hugosantanna/clo-author/compare/v2.0.2...v2.0.3
+[26.03.2]: https://github.com/hugosantanna/clo-author/compare/v2.0.1...v2.0.2
+[26.03.1]: https://github.com/hugosantanna/clo-author/compare/v2.0.0...v2.0.1
+[26.03]: https://github.com/hugosantanna/clo-author/compare/v1.0.1...v2.0.0
+[26.02.2]: https://github.com/hugosantanna/clo-author/compare/v1.0.0...v1.0.1
+[26.02.1]: https://github.com/hugosantanna/clo-author/compare/v0.1.0...v1.0.0
+[26.02]: https://github.com/hugosantanna/clo-author/commits/v0.1.0

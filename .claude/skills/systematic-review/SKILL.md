@@ -1,9 +1,13 @@
 ---
 name: systematic-review
-description: Design and draft a systematic review or meta-analysis workflow, including search strategy, screening plan, extraction grid, and PRISMA-aligned outputs.
+description: "Clinical systematic-review. Use the review checklist. Reconcile study and report counts and justify any pooling."
 argument-hint: "[topic or question]"
-allowed-tools: Read,Grep,Glob,Write,Task,WebSearch,WebFetch
+allowed-tools: Read,Grep,Glob,Write,Agent,Task,WebSearch,WebFetch
 ---
+
+**Clinical scope.** Use the review checklist. Reconcile study and report counts and justify any pooling.
+
+Read `.claude/references/clinical-workflow.md`. Follow the clinical design first. Use specialized methods below only when justified by the protocol. Preserve the 26.09 file paths, output formats and gates.
 
 # Systematic Review
 

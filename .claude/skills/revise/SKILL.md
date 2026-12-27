@@ -1,9 +1,13 @@
 ---
 name: revise
-description: R&R cycle — classify referee comments and route to appropriate agents. Replaces /respond-to-referee.
+description: "Clinical revise. Map reviewer requests to manuscript changes and revalidate the evidence checklist after edits."
 argument-hint: "[referee-report file path] [paper path (optional)]"
-allowed-tools: Read,Grep,Glob,Write,Edit,Task
+allowed-tools: Read,Grep,Glob,Write,Edit,Agent,Task
 ---
+
+**Clinical scope.** Map reviewer requests to manuscript changes and revalidate the evidence checklist after edits.
+
+Read `.claude/references/clinical-workflow.md`. Follow the clinical design first. Use specialized methods below only when justified by the protocol. Preserve the 26.09 file paths, output formats and gates.
 
 # Revise
 
@@ -18,7 +22,7 @@ Structure point-by-point referee responses with classification, agent routing pe
 ### Step 1: Parse Inputs
 1. Read referee report(s) from `$ARGUMENTS`
 2. Read the paper (paper/main.tex or specified path)
-3. Read revision protocol from rules
+3. Read the revision protocol, `.claude/rules/revision.md`
 4. Read existing scripts to know what analyses already exist
 
 ### Step 2: Classify Every Comment
@@ -55,6 +59,17 @@ When DISAGREE: open with acknowledgment, provide evidence, offer partial concess
 1. Tracker: `quality_reports/referee_response_tracker.md`
 2. Response letter: `quality_reports/referee_response_[journal]_[date].tex`
 3. Revised sections: `paper/sections/` (for CLARIFICATION/REWRITE items)
+
+---
+
+## Bundled Resources (Level 3)
+
+| Resource | Path | When |
+|----------|------|------|
+| Response tracker | `templates/response-tracker.md` | Step 3 — tracking document |
+| Response letter | `templates/response-letter.tex` | Step 5 — LaTeX boilerplate |
+| Diplomatic disagreement | `templates/diplomatic-disagreement.md` | Step 6 — DISAGREE phrasing |
+| Gotchas | `gotchas.md` | Always — known failure points |
 
 ---
 

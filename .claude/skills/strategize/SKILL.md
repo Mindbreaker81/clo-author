@@ -1,75 +1,282 @@
 ---
 name: strategize
-description: Design a medical study or draft a protocol / registration plan. Dispatches Strategist and strategist-critic.
-argument-hint: "[mode: strategy | pap | pap interactive] [research question or spec path]"
-allowed-tools: Read,Grep,Glob,Write,Task
+description: "Clinical strategize. Prespecify design, primary estimand, sample size rationale, confounding control and missing-data strategy."
+argument-hint: "[mode: strategy | pap | pap interactive | theory] [research question or spec path]"
+allowed-tools: Read,Grep,Glob,Write,Agent,Task
 ---
+
+**Clinical scope.** Prespecify design, primary estimand, sample size rationale, confounding control and missing-data strategy.
+
+Read `.claude/references/clinical-workflow.md` and `.claude/references/medical/skills/strategize.md`. Follow the clinical design first. Use specialized methods below only when justified by the protocol. Preserve the 26.09 file paths, output formats and gates.
 
 # Strategize
 
-Design the study plan by dispatching the **Strategist** and **strategist-critic**.
+Design an identification strategy, pre-analysis plan, or formal theory section by dispatching the appropriate creator (**Strategist** or **Theorist**) and its paired critic.
+
+**Input:** `$ARGUMENTS` — mode keyword followed by research question or path to research spec.
+
+---
 
 ## Modes
 
-### `/strategize [question]` or `/strategize strategy [question]`
-Build the primary study design.
+### `/strategize [question]` or `/strategize strategy [question]` — Identification Strategy
+Choose the study design, estimand and bias assessment. Use causal identification only for causal questions.
 
-**Agents:** strategist → strategist-critic
-
-Output:
-- strategy memo
-- analysis plan
-- robustness / sensitivity plan
-- bias register
+**Agents:** Strategist → strategist-critic
+**Output:** Strategy memo + robustness plan + falsification tests
 
 Workflow:
-1. Read research spec, literature review, and data assessment if they exist
-2. Read `.claude/references/domain-profile.md`
-3. Dispatch Strategist to propose and rank candidate designs
-4. Dispatch strategist-critic to audit design fit, bias control, inference, and reporting / ethics
-5. Iterate if critical issues remain
-6. Save outputs to `quality_reports/strategy_memo_[topic].md` and companion files
+1. **Pre-Strategy Report (mandatory).** Before proposing any strategy, the Strategist must output a structured report proving it read the discovery inputs:
 
-### `/strategize pap [spec]`
-Draft a registration-ready protocol or pre-analysis plan.
+```markdown
+## Pre-Strategy Report
+**Research spec:** [path or "not found"]
+**Literature review:** [path or "not found"]
+**Data assessment:** [path or "not found"]
+**Domain profile:** [loaded / not found]
 
-**Input:** path to a research spec, a topic, or `interactive`
+**Research question:** [one sentence from spec]
+**Key findings from literature:**
+- [What methods have been used for this question]
+- [What gaps remain]
+**Available data:**
+- [Dataset name] — [key variables, coverage, access]
+- [Variation available for identification]: [describe]
+**Candidate designs from domain profile:** [list relevant designs]
 
-#### Interactive protocol flow
+Proceeding to strategy design.
+```
 
-Ask these questions one at a time when invoked as `/strategize pap interactive`:
-1. What is the research question?
-2. What is the study design?
-3. What is the primary outcome?
-4. What is the exposure / intervention and comparator?
-5. What analyses and subgroups are pre-specified?
-6. What ethics, consent, safety, and registration path applies?
+If research spec, literature review, or data assessment are missing, the Strategist proceeds with ASSUMED placeholders — but flags each clearly.
 
-#### Registry / protocol targets
+2. Read .claude/references/domain-profile.md for common identification strategies in the field
+3. Dispatch Strategist to produce:
+   - Strategy memo: design choice, estimand, assumptions, comparison group
+   - Pseudo-code: implementation sketch
+   - Robustness plan: ordered list of checks with rationale
+   - Falsification tests: what SHOULD NOT show effects
+   - Referee objection anticipation: top 5 objections with responses
+4. Dispatch strategist-critic to review through 4 phases:
+   - Phase 1: Claim identification (design, estimand, treatment, control)
+   - Phase 2: Core design validity (assumption checks, sanity checks)
+   - Phase 3: Inference soundness (clustering, multiple testing)
+   - Phase 4: Polish and completeness (robustness, citations)
+5. If CRITICAL issues found, iterate (max 3 rounds per three-strikes)
+6. Save memo to `quality_reports/strategy_memo_[topic].md`
+7. Save review to `quality_reports/strategy_memo_[topic]_review.md`
+8. Generate HTML version and refresh dashboard:
+   ```bash
+   python3 scripts/generate_html_report.py strategy-review quality_reports/strategy_memo_[topic]_review.md
+   python3 scripts/generate_dashboard.py
+   ```
+9. **Save decision record** → `quality_reports/decisions/strategy_[topic].md`
+   Using `templates/decision-record.md`, record:
+   - **Decision:** The chosen identification strategy (design + estimator)
+   - **Alternatives:** Other designs the Strategist considered (e.g., IV, RDD, SC, selection-on-observables)
+   - **Why rejected:** For each, the specific reason (no valid instrument, insufficient density at cutoff, no clean donor pool, etc.)
+   - **Key assumptions:** What must hold (parallel trends, exclusion restriction, continuity, etc.)
+   - **What would invalidate:** What findings would force a strategy change (pre-trends failure, weak first stage, manipulation at cutoff)
 
-- **ClinicalTrials.gov** — common default for interventional studies
-- **ISRCTN** — alternative trial registry
-- **EudraCT / CTIS** — EU interventional studies
-- **WHO ICTRP** — cross-registry discovery / international visibility
-- **PROSPERO** — systematic review protocols
-- **OSF** — observational or flexible protocol hosting
+### `/strategize pap [spec]` — Pre-Analysis Plan
+Draft a pre-analysis plan following AEA/OSF/EGAP standards.
 
-#### PAP / protocol sections
+**Input:** `$ARGUMENTS` — path to research spec file, a topic, or `interactive` for guided interview.
 
-1. Study overview
-2. Design and setting
-3. Population and eligibility
-4. Primary / secondary outcomes
-5. Analysis populations (ITT / per-protocol / safety if relevant)
-6. Statistical analysis plan
-7. Missing data and sensitivity analyses
-8. Sample-size or precision logic
-9. Ethics / consent / safety oversight
-10. Registration details and deviations log
+- If `$ARGUMENTS` includes a file path: read it (research spec from `/discover interview`)
+- If `$ARGUMENTS` includes `interactive`: conduct the guided PAP interview (see below)
+- Otherwise: treat as topic and draft with ASSUMED placeholders marked clearly
+
+**Agents:** Strategist (in PAP mode), optionally strategist-critic
+**Output:** Pre-analysis plan document
+
+#### Interactive PAP Interview (6-Question Guided Flow)
+
+When invoked as `/strategize pap interactive`, ask these questions one at a time before drafting:
+
+1. **What is the research question?**
+2. **What is the study design?** (RCT / natural experiment / quasi-experimental / observational)
+3. **What are the primary outcome variables?** (names, measurement, data source)
+4. **What is the identification strategy?** (randomization mechanism / treatment assignment / source of variation)
+5. **What subgroup analyses are pre-specified?** (with justification for each)
+6. **What multiple testing concerns exist?** (number of primary outcomes, family-wise error rate plan)
+
+After all 6 answers are collected, proceed to PAP drafting.
+
+#### PAP Sections
+
+Dispatch Strategist in PAP mode to produce all standard sections:
+
+1. **Study overview** — research question, design, treatment, control
+2. **Outcomes** — primary, secondary, mechanism variables with measurement details
+3. **Estimating equations** — with full notation protocol
+4. **Subgroup analyses** — pre-specified, with justification for each
+5. **Multiple testing correction** — Bonferroni / Benjamini-Hochberg / Romano-Wolf (specify which and why)
+6. **Power calculations** — MDE, baseline statistics, sample size, assumptions stated explicitly with sensitivity
+7. **Sample and exclusion rules** — inclusion criteria, attrition handling, outlier treatment
+8. **Data and analysis** — sources, software, randomization/assignment mechanism
+9. **Timeline** — data collection, analysis, registration dates
+10. **Deviations log** — empty template for tracking post-registration changes
+
+#### Platform-Specific PAP Templates
+
+Ask the user which registry platform they plan to use (if unclear from context):
+
+For trials record registry, identifier, timing and protocol version. Check ClinicalTrials.gov or the applicable registry. For reviews check PROSPERO eligibility. Record any retrospective registration accurately.
+
+For observational studies define cohort entry, sampling, time at risk, adjustment, missingness and limitations. For diagnostic studies specify index and reference standards, blinding, thresholds and a plan for partial verification. Use causal identification assumptions only for causal research questions.
+
+#### ASSUMED Placeholder Safety
+
+**CRITICAL: Flag every ASSUMED item clearly. The researcher must review and approve before registration.**
+
+When drafting a PAP from a topic (without a full research spec or interactive interview), many details will be assumed. For each assumed item:
+
+- Mark it with `[ASSUMED]` in bold
+- Explain what was assumed and why
+- Provide the most reasonable default but flag it for review
+
+A registered PAP with unchecked assumptions is worse than no PAP. The final section of every PAP must include:
+
+```markdown
+## Pre-Registration Checklist
+
+**Review every [ASSUMED] item before registering this plan.**
+
+- [ ] [ASSUMED] Item 1 — [what was assumed]
+- [ ] [ASSUMED] Item 2 — [what was assumed]
+
+**Do not register until all items are reviewed and confirmed or corrected.**
+```
+
+#### Optional strategist-critic Review
+
+After PAP creation, optionally dispatch the strategist-critic to review:
+- Are identification assumptions clearly stated and defensible?
+- Is the estimator choice appropriate for the design?
+- Are power calculation assumptions reasonable? Show sensitivity.
+- Are pre-specified subgroups justified (not fishing)?
+- Are multiple testing corrections appropriate?
+- Are any [ASSUMED] items potentially problematic if left uncorrected?
+
+Save review to `quality_reports/pre_analysis_plan_[topic]_review.md`
+
+Save PAP to `quality_reports/pre_analysis_plan_[topic].md`
+
+---
+
+### `/strategize theory [target]` — Formal Theory Section
+
+Produce a formal theory section: assumptions, definitions, lemmas, theorems, and proofs.
+
+**When to use:**
+- Paper type is **biostatistical methods** (the method is the contribution)
+- Paper type is **theory + empirics** (theoretical predictions are tested)
+- Paper type is **structural** (identification of structural parameters needs formal argument)
+- Paper type is **methodological reduced-form** (the design contributes a new estimator)
+
+**Skip this mode** for applied papers that use off-the-shelf estimators — the strategist's memo is sufficient.
+
+**Input:** `$ARGUMENTS` — research question, path to strategy memo, or path to existing paper/draft.
+
+**Agents:** Theorist → theorist-critic
+**Output:** Theory memo + assumptions.tex + results.tex + proofs.tex + notation glossary
+
+Workflow:
+1. **Pre-Theory Report (mandatory).** Before writing any math, the Theorist must output a structured report showing what was read:
+
+```markdown
+## Pre-Theory Report
+**Research spec:** [path or "not found"]
+**Strategy memo:** [path or "not found"]
+**Existing paper/draft:** [path or "not found"]
+**Domain profile:** [loaded / not found]
+**Notation conventions:** [header.tex path / domain-profile notation table / "not found"]
+**Bibliography base:** [path / "not found"]
+
+**Paper type:** [biostatistical methods / theory+empirics / structural / methodological reduced-form]
+**Theoretical object(s) to produce:** [identification / consistency / asymp. normality / influence function / DML / bootstrap / test / proposition]
+**Data structure:** [iid / panel / staggered / clustered / triangular array]
+**Target parameter:** [definition as functional of P]
+**Estimator:** [definition]
+**Assumptions anticipated:** [A1 sampling, A2 parallel trends, ...]
+
+Proceeding to theory drafting.
+```
+
+If strategy memo or paper type is missing, the Theorist flags it and asks before proceeding.
+
+2. Read `.claude/references/domain-profile.md` for the Theoretical Foundational References table and Author Team table.
+3. Dispatch **Theorist** to produce:
+   - `quality_reports/theory/[topic]/theory_memo.md`
+   - `quality_reports/theory/[topic]/assumptions.tex`
+   - `quality_reports/theory/[topic]/results.tex`
+   - `quality_reports/theory/[topic]/proofs.tex`
+   - `quality_reports/theory/[topic]/notation_glossary.md`
+4. Dispatch **theorist-critic** to review through 4 sequential phases:
+   - Phase 1: Claim identification (object type, target parameter, estimator, assumptions)
+   - Phase 2: Proof validity (logical, measurability, expansions, identification, asymptotic distribution) — **early-stop on critical gaps**
+   - Phase 3: Assumption minimality + statement calibration + notation consistency (INV-7)
+   - Phase 4: Citation fidelity + linkage to empirical claims + exposition
+5. If CRITICAL issues found, iterate (max 3 rounds per three-strikes). Escalation target: User.
+6. Save review to `quality_reports/theory_[topic]_review.md`
+7. **Save decision record** → `quality_reports/decisions/theory_[topic].md`
+   Record:
+   - **Decision:** The theoretical objects proved (identification, asymptotic distribution, etc.)
+   - **Assumptions:** Full list with interpretation
+   - **What's open:** What the theory does NOT cover (caveats for the writer)
+   - **Linkage:** Which empirical claims each theorem supports
+
+---
+
+## Bundled Resources
+
+### Templates
+| File | Purpose |
+|------|---------|
+| `strategize/templates/pre-strategy-report.md` | Mandatory pre-check report before designing strategy |
+| `strategize/templates/strategy-memo.md` | Strategy memo output format (5 required sections) |
+| `strategize/templates/robustness-plan.md` | Ordered robustness checklist template |
+| `strategize/templates/theory-memo.md` | Theory section output format (assumptions, results, proofs) |
+| `strategize/templates/decision-record.md` | Template for documenting strategy decisions with alternatives |
+
+### Design Checklists
+| File | Design |
+|------|--------|
+| `strategize/templates/design-checklists/did.md` | Difference-in-Differences (parallel trends, staggered, estimator selection) |
+| `strategize/templates/design-checklists/iv.md` | Instrumental Variables (relevance, exclusion, monotonicity, LATE) |
+| `strategize/templates/design-checklists/rdd.md` | Regression Discontinuity (bandwidth, manipulation, balance) |
+| `strategize/templates/design-checklists/event-study.md` | Event Study (pre-trends, binning, heterogeneity-robust estimators) |
+| `strategize/templates/design-checklists/structural.md` | Structural Estimation (model environment, identification, counterfactuals) |
+| `strategize/templates/design-checklists/descriptive.md` | Descriptive/Measurement (construction, validation, decomposition) |
+
+### PAP Templates
+| File | Registry |
+|------|----------|
+| `strategize/templates/pap-templates/aea-rct.md` | AEA RCT Registry (most structured, all fields required) |
+| `strategize/templates/pap-templates/osf.md` | OSF (flexible, good for observational studies) |
+| `strategize/templates/pap-templates/egap.md` | EGAP (development/political science, governance emphasis) |
+
+### References
+| File | Purpose |
+|------|---------|
+| `strategize/references/pap-interview-flow.md` | 6-question guided interview for building a PAP interactively |
+
+### Gotchas
+| File | Purpose |
+|------|---------|
+| `strategize/gotchas.md` | Known failure points: design selection traps, memo pitfalls, PAP anti-patterns, theory-mode caveats |
+
+---
 
 ## Principles
 
-- Choose the design the question and data can actually support
-- Distinguish exploratory analyses from pre-specified analyses
-- Registration logic is design-specific: not every study belongs in the same registry
-- Protocols should name the reporting guideline they will target
+- **Strategist proposes, strategist-critic critiques.** Adversarial pairing catches design flaws early.
+- **Theorist proves, theorist-critic checks the proof.** Proof validity gates everything downstream -- notation, citations, polish.
+- **Strategy memo is the contract.** Once approved, the Coder implements it faithfully.
+- **Catch problems before coding.** A flawed strategy caught now saves weeks of wasted analysis.
+- **Multiple strategies are OK.** Present trade-offs and let the user choose.
+- **The user decides.** If Strategist and strategist-critic disagree after 3 rounds, the user resolves it.
+- **Pre-specification is the point.** Everything in a PAP is decided before seeing outcomes.
+- **Be honest about what's exploratory.** Label subgroups and secondary outcomes clearly.
+- **Power calculations require assumptions.** State every assumption. Show sensitivity.
+- **A PAP is a commitment device.** Make sure the researcher understands what they're committing to.

@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """Convert .claude/agents/*.md (YAML frontmatter) -> .codex/agents/*.toml"""
 
+# clo-author: infrastructure
+import json
 import re
-import sys
 from pathlib import Path
+
+import yaml
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 CLAUDE_AGENTS = REPO_ROOT / ".claude" / "agents"
 CODEX_AGENTS = REPO_ROOT / ".codex" / "agents"
 
-DEFAULT_MODEL = "gpt-4.1"
 
 WRITE_TOOLS = {"Write", "Edit", "Bash", "Task"}
 
@@ -24,14 +26,9 @@ def parse_frontmatter(text: str) -> tuple[dict, str]:
     """Extract YAML frontmatter and markdown body."""
     match = re.match(r"^---\s*\n(.*?)\n---\s*\n(.*)$", text, re.DOTALL)
     if not match:
-        return {}, text
+        raise ValueError("Missing YAML front matter")
     fm_text, body = match.groups()
-    fm = {}
-    for line in fm_text.strip().splitlines():
-        if ":" in line:
-            key, val = line.split(":", 1)
-            fm[key.strip()] = val.strip()
-    return fm, body.strip()
+    return yaml.safe_load(fm_text), body.strip()
 
 
 def infer_sandbox(tools_str: str) -> str:
@@ -56,8 +53,7 @@ def convert_agent(md_path: Path) -> str:
 
     lines = [
         f'name = "{name}"',
-        f'description = "{description}"',
-        f'model = "{DEFAULT_MODEL}"',
+        f'description = {json.dumps(description.strip(), ensure_ascii=False)}',
         f'sandbox_mode = "{sandbox}"',
         f'model_reasoning_effort = "{reasoning}"',
         f'developer_instructions = """',

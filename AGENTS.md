@@ -1,5 +1,14 @@
 # Repository Guidelines
 
+## Clinical research in version 26.09
+
+Use the pulmonary medicine defaults in `.claude/references/domain-profile.md`,
+`journal-profiles.md` and `reporting-guidelines.md`. Use the clinical checklists
+under `.claude/references/medical/` for the corresponding roles and commands.
+Apply the current orchestration, scoring and submission checks in `.claude/rules/`.
+Economics examples in the upstream guide illustrate the workflow only.
+For evidence synthesis use the `systematic-review` skill.
+
 ## Project Structure & Module Organization
 
 ```
@@ -59,7 +68,7 @@ cd paper/talks && TEXINPUTS=../preambles:$TEXINPUTS xelatex -interaction=nonstop
 Quality scoring (Python):
 
 ```bash
-python3 scripts/quality_score.py
+python3 scripts/score.py
 ```
 
 ## Coding Style & Naming Conventions
@@ -81,7 +90,7 @@ This project uses a weighted aggregate scoring system (0-100) enforced by worker
 | Submission | >= 95         | Aggregate + all components >= 80   |
 | Talks      | Advisory      | Reported but non-blocking          |
 
-Weighted components: Literature (10%), Data quality (10%), Study design validity (25%), Code quality (15%), Paper quality (25%), Manuscript polish (10%), Replication readiness (5%).
+Use `python3 scripts/score.py` for current weights and gates, including the conditional theory component. Check `python3 scripts/explainer_status.py --gate` before submission.
 
 ## Commit & Pull Request Guidelines
 

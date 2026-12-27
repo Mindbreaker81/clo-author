@@ -1,7 +1,7 @@
 #:schema https://developers.openai.com/codex/config-schema.json
 
 # --- Modelo y ejecucion ---
-model = "gpt-4.1"
+# Inherit the active Codex model.
 model_reasoning_effort = "high"
 sandbox_mode = "workspace-write"
 approval_policy = "on-request"

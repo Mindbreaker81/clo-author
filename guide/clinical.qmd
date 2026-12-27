@@ -1,0 +1,125 @@
+---
+title: "Clinical research"
+subtitle: "Pulmonary medicine with Claude Code and Codex"
+---
+
+For release 26.09, use the [current workflow](user-guide.qmd) for pipeline checks and the [agent registry](agents.qmd) for assignments. The clinical examples below use the pulmonary medicine profile. Run `python3 scripts/score.py` for current scores and `python3 scripts/explainer_status.py --gate` before submission.
+
+# Workflow Overview
+
+The default workflow is:
+
+```
+/discover interview
+  → /discover lit
+  → /discover data
+  → /strategize
+  → /analyze
+  → /write
+  → /review
+  → /submit
+```
+
+Enter at any stage if you already have material.
+
+# Repository Fixtures
+
+The repo intentionally includes minimal smoke-test sources so the local toolchain can be checked before real content exists:
+
+- `paper/main.tex` and `paper/references.bib` for manuscript compilation
+- `paper/talks/full_talk.tex` for Beamer compilation
+- `paper/quarto/full_talk.qmd` for Quarto slide rendering
+
+These are reference fixtures, not substantive research outputs.
+
+# Command Walkthrough
+
+## `/discover`
+
+Use it to define the question, synthesize literature, or assess datasets.
+
+- `interview` — refine the clinical question
+- `lit` — build the evidence map
+- `data` — compare registries, EHR sources, cohorts, surveys, or trial datasets
+- `ideate` — generate new questions from a topic or dataset
+
+## `/strategize`
+
+Use it to pick the best study design or build a registration-ready protocol.
+
+Typical outputs:
+- strategy memo
+- analysis plan
+- robustness / sensitivity plan
+- protocol or registry plan
+
+## `/analyze`
+
+Use it for script generation and publication outputs.
+
+Expected outputs:
+- baseline table
+- primary analysis tables
+- harms / complication summaries when relevant
+- Kaplan-Meier, forest, ROC, or other fit-for-purpose figures
+
+## `/write`
+
+Use it to draft:
+- introduction
+- methods / strategy
+- results
+- discussion
+- conclusion
+- structured abstract
+
+## `/review`
+
+Use it for:
+- proofread / structure review
+- study-design audit
+- code review
+- reporting-guideline audit
+- full peer-review simulation
+
+## `/submit`
+
+Use it to:
+- target journals honestly
+- assemble a submission package
+- audit reporting / ethics / disclosures
+- run the final score gate
+
+# Medical-Specific Behaviors
+
+This fork assumes:
+- reporting guidelines matter
+- ethics / consent / registration matter
+- harms matter
+- clinical significance matters as much as statistical significance
+- observational papers must not overclaim randomized evidence
+
+# Peer Review Simulation
+
+`/review --peer [journal]` runs:
+1. editor desk review
+2. domain referee
+3. methods referee
+4. editorial decision
+
+Referees are drawn from medical-first dispositions:
+- Clinical
+- Methodological
+- Evidence
+- Ethical
+- Statistical
+- Translational
+- Skeptic
+
+# Tips
+
+- Keep the domain profile current
+- State primary outcomes early
+- Make absolute risk interpretation explicit when possible
+- Do not skip harms tables for interventional work
+- Use `/review --reporting` before submission

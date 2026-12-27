@@ -1,30 +1,45 @@
-<coding_guidelines>
-# CLAUDE.MD -- Medical Research with Claude Code
+# CLAUDE.MD -- Pulmonary Medicine Research with Claude Code and Codex
 
-**Project:** Pulmonary Outcomes Research Project
-**Institution:** Academic Medical Center / University Hospital
-**Field:** Pulmonary Medicine / Interventional Pulmonology
+<!-- HOW TO USE: Replace [BRACKETED PLACEHOLDERS] with your project info.
+     Customize Beamer environments for your talk preamble.
+     Keep this file under ~150 lines — Claude loads it every session.
+     See the guide at https://hugosantanna.github.io/clo-author/ for full documentation. -->
+
+**Project:** [YOUR PROJECT NAME]
+**Institution:** [YOUR INSTITUTION]
+**Field:** Pulmonary medicine and interventional pulmonology
 **Branch:** main
 
 ---
 
+## Clinical research in version 26.09
+
+Use the pulmonary medicine defaults in `.claude/references/domain-profile.md`,
+`journal-profiles.md` and `reporting-guidelines.md`. Use the clinical checklists
+under `.claude/references/medical/` for the corresponding roles and commands.
+Apply the current orchestration, scoring and submission checks in `.claude/rules/`.
+Economics examples in the upstream guide illustrate the workflow only.
+For evidence synthesis use the `systematic-review` skill.
+
 ## Core Principles
 
-- **Plan first** -- enter plan mode before non-trivial tasks; save plans to `quality_reports/plans/`
-- **Verify after** -- compile or validate outputs at the end of every task
-- **Single source of truth** -- `paper/main.tex` is authoritative; talks and supplements derive from it
+- **Approve before pipelines** -- before a multi-agent run or a change across many files, save a plan to `quality_reports/plans/` and get approval
+- **Verify after** -- after changing `.tex` or analysis code, compile or run it before reporting done
+- **Scope** -- deliver what was asked; report unrequested fixes or cleanups as follow-ups instead of making them
+- **Single source of truth** -- Paper `main.tex` is authoritative; talks and supplements derive from it
 - **Quality gates** -- weighted aggregate score; nothing ships below 80/100; see `quality.md`
 - **Worker-critic pairs** -- every creator has a paired critic; critics never edit files
-- **Reporting first** -- match the study design to the right reporting guideline (CONSORT, STROBE, PRISMA, STARD)
-- **Clinical compliance** -- ethics approval, consent, registration, safety reporting, and conflicts disclosure are never optional when applicable
+- **Understand before you ship** -- every script behind an exhibit gets an explainer and a quiz; `/submit` blocks without a passing attempt (`understanding.md`)
+- **Auto-memory** -- corrections and preferences are saved automatically via Claude Code's built-in memory system
 
 ---
 
 ## Getting Started
 
-1. Replace the generic project metadata above if you want project-specific values
-2. Run `/discover interview [clinical topic]` to build the research specification
-3. Or run `/new-project [clinical topic]` for the full orchestrated pipeline
+1. Fill in the `[BRACKETED PLACEHOLDERS]` in this file
+2. Run `scripts/install-hooks.sh` once, so git runs the pre-commit checks
+3. Run `/discover interview [topic]` to build your research specification
+4. Or run `/new-project [topic]` for the full orchestrated pipeline
 
 ---
 
@@ -32,10 +47,8 @@
 
 ```
 [YOUR-PROJECT]/
-├── CLAUDE.md                    # This file
-├── .claude/                     # Claude Code infrastructure (source of truth)
-├── .codex/                      # OpenAI Codex infrastructure (derived)
-├── .agents/                     # Shared skills (symlinks to .claude/skills/)
+├── CLAUDE.MD                    # This file
+├── .claude/                     # Rules, skills, agents, hooks
 ├── Bibliography_base.bib        # Centralized bibliography
 ├── paper/                       # Main LaTeX manuscript (source of truth)
 │   ├── main.tex                 # Primary paper file
@@ -44,17 +57,17 @@
 │   ├── tables/                  # Generated tables (.tex)
 │   ├── talks/                   # Beamer presentations
 │   ├── quarto/                  # Quarto RevealJS presentations
-│   ├── preambles/               # Shared LaTeX headers
-│   ├── supplementary/           # Online appendix
-│   └── replication/             # Submission / data-sharing package
+│   ├── preambles/               # LaTeX headers / shared preamble
+│   ├── supplementary/           # Online appendix and supplements
+│   └── replication/             # Replication package for deposit
 ├── data/                        # Project data
 │   ├── raw/                     # Original untouched data (often gitignored)
 │   └── cleaned/                 # Processed datasets ready for analysis
-├── scripts/                     # Analysis code (R, Stata, Python, Julia)
+├── scripts/                     # Analysis code (R, Python, Julia)
 ├── quality_reports/             # Plans, session logs, reviews, scores
-├── explorations/                # Research sandbox
-├── templates/                   # Session log, quality report, spec templates
-└── master_supporting_docs/      # Clinical guidelines, protocols, reference docs
+├── explorations/                # Research sandbox (see rules)
+├── templates/                   # Session log, quality report templates
+└── master_supporting_docs/      # Reference papers and data docs
 ```
 
 ---
@@ -62,18 +75,18 @@
 ## Commands
 
 ```bash
-# Paper compilation (3-pass, XeLaTeX + biber)
-cd paper && TEXINPUTS=preambles:$TEXINPUTS xelatex -interaction=nonstopmode main.tex
-BIBINPUTS=..:$BIBINPUTS biber main
-TEXINPUTS=preambles:$TEXINPUTS xelatex -interaction=nonstopmode main.tex
-TEXINPUTS=preambles:$TEXINPUTS xelatex -interaction=nonstopmode main.tex
+# Paper compilation (latexmk handles multi-pass + biber automatically)
+cd paper && latexmk main.tex
 
 # Talk compilation
-cd paper/talks && TEXINPUTS=../preambles:$TEXINPUTS xelatex -interaction=nonstopmode full_talk.tex
+cd paper/talks && latexmk talk.tex
 
-# Quality scoring (if applicable to the target artifact)
-python3 scripts/quality_score.py <artifact>
+# Clean auxiliary files
+cd paper && latexmk -c
 ```
+
+> **Note:** `paper/latexmkrc` configures XeLaTeX, TEXINPUTS, and BIBINPUTS.
+> On Overleaf, set compiler to XeLaTeX via Menu > Compiler — Overleaf reads `latexmkrc` automatically.
 
 ---
 
@@ -86,7 +99,7 @@ python3 scripts/quality_score.py <artifact>
 | 95 | Submission | Aggregate + all components >= 80 |
 | -- | Advisory | Talks (reported, non-blocking) |
 
-See `quality.md` for weighted aggregation and medical checks.
+`python3 scripts/score.py` computes the aggregate and every gate; see `quality.md`.
 
 ---
 
@@ -94,33 +107,40 @@ See `quality.md` for weighted aggregation and medical checks.
 
 | Command | What It Does |
 |---------|-------------|
-| `/new-project [topic]` | Full pipeline: question → manuscript |
+| `/new-project [topic]` | Full pipeline: idea → paper (orchestrated) |
 | `/discover [mode] [topic]` | Discovery: interview, literature, data, ideation |
-| `/strategize [question]` | Study design, protocol, or registration plan |
-| `/analyze [dataset]` | End-to-end clinical or observational analysis |
-| `/write [section]` | Draft manuscript sections + humanizer pass |
-| `/review [file/--flag]` | Quality reviews (paper, code, peer, reporting) |
-| `/revise [report]` | Route referee comments and revision cycle |
-| `/talk [mode] [format]` | Create, audit, or compile slides |
+| `/strategize [mode] [question]` | Identification strategy, pre-analysis plan, or formal theory section (`theory` mode) |
+| `/analyze [dataset]` | End-to-end data analysis |
+| `/explain [script]` | Explainer + 5-question quiz for code an agent wrote (`--microworld`, `--status`) |
+| `/write [section]` | Draft paper sections + humanizer pass (`style-guide` mode extracts voice from prior papers) |
+| `/coherence [file]` | Internal-consistency audit: cross-refs, citation keys, claim numbers vs tables |
+| `/review [file/--flag]` | Quality reviews (routes by target: paper, code, peer) |
+| `/revise [report]` | R&R cycle: classify + route referee comments |
+| `/talk [mode] [format]` | Create, audit, or compile Beamer presentations |
 | `/submit [mode]` | Journal targeting → package → audit → final gate |
 | `/tools [subcommand]` | Utilities: commit, compile, validate-bib, journal, etc. |
+| `/checkpoint [--flag]` | Session handoff: memory + SESSION_REPORT + research journal (+ Obsidian if configured) |
 
 ---
 
-## Presentation Formats
+<!-- CUSTOMIZE: Replace the example entries below with your own
+     Beamer environments for talks. -->
 
-| Format | Effect | Use Case |
-|--------|--------|----------|
-| `full-length` | Full narrative | Grand rounds, plenary, invited seminar |
-| `seminar` | Standard research talk | Department or journal club |
-| `short` | Condensed story | Conference oral presentation |
-| `lightning` | One-result pitch | Fast talk / poster spotlight |
+## Beamer Custom Environments (Talks)
+
+| Environment       | Effect        | Use Case       |
+|-------------------|---------------|----------------|
+| `[your-env]`      | [Description] | [When to use]  |
 
 ---
 
 ## Output Organization
 
+<!-- Options: by-script (default) or by-purpose -->
 Output organization: by-script
+
+<!-- by-script:  paper/figures/main_regression/figure1.pdf, paper/tables/main_regression/table1.tex -->
+<!-- by-purpose: paper/figures/estimation/coefplot_main.pdf, paper/tables/robustness/alt_controls.tex -->
 
 ---
 
@@ -128,11 +148,7 @@ Output organization: by-script
 
 | Component | File | Status | Description |
 |-----------|------|--------|-------------|
-| Manuscript | `paper/main.tex` | smoke-test fixture | Minimal IMRAD manuscript kept to validate XeLaTeX + biber |
-| Data | `scripts/R/` | planned | Clinical / registry / EHR analysis |
-| Replication | `paper/replication/` | not started | Submission package + reporting checklist |
-| Protocol | `quality_reports/strategy_memo_[topic].md` | planned | Study design, analysis plan, safety/ethics notes |
-| Talk | `paper/talks/full_talk.tex` | smoke-test fixture | Minimal Beamer deck kept to validate talk compilation |
-| Quarto Talk | `paper/quarto/full_talk.qmd` | smoke-test fixture | Minimal RevealJS deck kept to validate Quarto rendering |
-| Codex Support | `.codex/`, `.agents/` | implemented | Dual-tool infrastructure; run `scripts/sync_codex.sh` after agent changes |
-</coding_guidelines>
+| Paper | `paper/main.tex` | [draft/submitted/R&R] | [Brief description] |
+| Data | `scripts/R/` | [complete/in-progress] | [Analysis description] |
+| Replication | `paper/replication/` | [not started/ready] | [Deposit status] |
+| Job Market Talk | `paper/talks/job_market_talk.tex` | -- | [Status] |

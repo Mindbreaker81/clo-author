@@ -11,6 +11,21 @@ An open-source research architecture that turns your terminal into a medical-res
 
 ---
 
+## Clinical research in version 26.09
+
+Start with the [clinical workflow](.claude/references/clinical-workflow.md). Run `python3 scripts/test_clinical.py` for the four supported designs. The [fictional bronchoscopy example](quality_reports/demo/bronchoscopy.md) intentionally lacks evidence and should fail reporting review.
+
+Use the pulmonary medicine defaults in `.claude/references/domain-profile.md`,
+`journal-profiles.md` and `reporting-guidelines.md`. Use the clinical checklists
+under `.claude/references/medical/` for the corresponding roles and commands.
+Apply the current orchestration, scoring and submission checks in `.claude/rules/`.
+Economics examples in the upstream guide illustrate the workflow only.
+For evidence synthesis use the `systematic-review` skill.
+
+Run `bash scripts/sync_codex.sh` with Python 3.11+ and PyYAML after editing the Claude agents or skills.
+Check the generated files with `python3 scripts/test_codex.py`.
+See [the upstream release notes](CHANGELOG.md) for the new pipeline and quality checks.
+
 ## Quick Start
 
 ### With Claude Code (Anthropic)
@@ -134,7 +149,7 @@ The system uses weighted scores. Nothing advances without passing the gate:
 | >= 90 | PR | Before merging |
 | >= 95 | Submission | Before sending to a journal (all components >= 80) |
 
-Scores are computed automatically by the critic agents when you run `/review`.
+Run `python3 scripts/score.py` after recording critic results in the research journal. Submission also requires a passing `python3 scripts/explainer_status.py --gate`.
 
 ---
 
@@ -262,7 +277,7 @@ These files are **toolchain fixtures, not real project content**. Keep them as r
 
 This repo supports both Claude Code and OpenAI Codex. The `.claude/` directory is the **source of truth** — `.codex/` is derived from it.
 
-- **Agents:** 18 agents are auto-converted from `.claude/agents/*.md` (YAML frontmatter) to `.codex/agents/*.toml` (TOML). Critics run in `read-only` sandbox; workers in `workspace-write`.
+- **Agents:** 25 agents are auto-converted from `.claude/agents/*.md` (YAML frontmatter) to `.codex/agents/*.toml` (TOML). Critics run in `read-only` sandbox; workers in `workspace-write`.
 - **Skills:** `.agents/skills/` contains symlinks to `.claude/skills/*/` — same format (agentskills.io), shared by both tools.
 - **Sync:** After modifying agents or skills in `.claude/`, run `scripts/sync_codex.sh` to regenerate the Codex infrastructure.
 

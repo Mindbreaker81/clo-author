@@ -1,6 +1,16 @@
-# Medical Manuscript Format Standard
+---
+paths:
+  - "paper/**"
+  - "**/*.tex"
+---
 
-All LaTeX papers generated or reviewed by this system must conform to a medical-manuscript baseline. This rule applies to the writer, writer-critic, and verifier agents.
+**Clinical research.** Read `.claude/references/medical/rules/working-paper-format.md` for this role's clinical requirements.
+Use those requirements for study design, terminology and reporting wherever
+economics examples differ. Keep the 26.09 workflow, file paths, checks and output formats below.
+
+# Working Paper Format Standard
+
+All LaTeX papers generated or reviewed by this system must conform to the standard economics working paper format. This rule applies to the writer, writer-critic, and verifier agents.
 
 ## Document Class and Layout
 
@@ -9,149 +19,88 @@ All LaTeX papers generated or reviewed by this system must conform to a medical-
 - Body text: `\doublespacing`
 - References: `\singlespacing` or `\small`
 - Page numbers centered in footer via `fancyhdr`
-- Manuscript structure defaults to IMRAD unless the study design clearly requires a different structure
 
 ## Reference Preamble
 
-The following preamble is the medical-first default. New papers should use this structure unless the target journal requires a different class file.
+The project preamble is `paper/preambles/header.tex`. Every paper starts:
 
 ```latex
 \documentclass[12pt]{article}
-\usepackage[left=1in,right=1in,top=1in,bottom=1in]{geometry}
-\usepackage{setspace}
-\doublespacing
-\usepackage{fancyhdr}
-\pagestyle{fancy}
-\fancyhf{}
-\fancyfoot[C]{\thepage}
-\renewcommand{\headrulewidth}{0pt}
-
-\usepackage{lmodern}
-\usepackage{microtype}
-\usepackage[T1]{fontenc}
-\usepackage{titlesec}
-\usepackage[title]{appendix}
-\usepackage{titling}
-\usepackage{amssymb, amsmath, amsfonts, mathtools}
-\usepackage{amsthm}
-\usepackage{array, booktabs, makecell, cellspace}
-\usepackage{siunitx}
-\usepackage[flushleft]{threeparttable}
-\usepackage{rotating, tabularx}
-\usepackage{graphicx, subcaption}
-\usepackage{pdflscape, tikz}
-\usepackage{caption}
-\captionsetup{font=small, labelfont=bf, justification=justified}
-\usepackage{float}
-\usepackage{enumitem}
-\usepackage{xurl}
-\usepackage{xcolor}
-
-\usepackage[backend=biber,
-            style=numeric-comp,
-            sorting=none,
-            maxbibnames=99,
-            giveninits=true,
-            doi=true,
-            url=true,
-            natbib=true]{biblatex}
-\addbibresource{references.bib}
-
-\usepackage[hidelinks, breaklinks]{hyperref}
+\input{preambles/header}
 ```
+
+New papers use it as is; the writer-critic checks the choices below against it.
+
+## Key Design Decisions
+
+**Required** items are blocking — the writer-critic deducts points for violations. **Recommended** items improve output quality but are not publication blockers.
+
+| Choice | Standard | Rationale |
+|--------|----------|-----------|
+| `biblatex` + `biber` | Required | Replaces `natbib` + `bibtex`. More flexible, better Unicode, `natbib=true` preserves `\citet`/`\citep` |
+| `fancyhdr` | Required | Clean centered page numbers, no header rule |
+| `\doublespacing` | Required | Standard for working paper submissions |
+| `booktabs` + `threeparttable` | Required | Professional tables with proper notes — canonical wrapper in `paper-organization.md` §3 |
+| `tabularray` | Loaded | Available for hand-written multi-panel tables (the variant in `paper-organization.md` §3) |
+| `hyperref` loaded second-to-last | Required | Avoids conflicts with other packages |
+| `cleveref` loaded after `hyperref` | Required | Auto-generates "Figure 1", "Table 2" from `\cref{}` — eliminates `Figure~\ref{}` boilerplate |
+| `lmodern` | Recommended | Clean Latin Modern font; Computer Modern also acceptable |
+| `microtype` | Required | Improved character spacing and margin kerning — standard for modern LaTeX |
+| Citation color `(0,127,255)` | Recommended | Azure — visible but professional. Can be customized |
+| `captionsetup` | Recommended | Small font, bold labels — improves appearance |
+| `hidelinks` in `hyperref` | Recommended | No colored boxes around links; aesthetic preference |
 
 ## Title Page Format
 
 ```latex
-\title{Paper Title\thanks{Funding, acknowledgments, or disclosures.}}
+\title{Paper Title\thanks{Acknowledgments footnote.}}
 
 \author{
 Author One\thanks{Affiliation and email.} \quad
-Author Two\thanks{Affiliation and email.}
+Author Two\thanks{Affiliation.} \quad
+Author Three\thanks{Affiliation.}
 }
 
 \date{\today}
 ```
 
 Rules:
-- Keep the title page on one page when possible
-- Affiliations and emails belong in `\thanks{}` footnotes unless a journal requires another pattern
-- Suppress page number on title page with `\thispagestyle{empty}`
-- Reset page numbering after title page with `\newpage \setcounter{page}{1}`
+- Do NOT wrap title in `\textbf{}` — `\maketitle` already bolds it via `\pretitle`
+- Do NOT use `\and` for authors — use `\quad` spacing on a single line
+- Do NOT repeat university name under each author — affiliations go in `\thanks{}` footnotes only
+- Suppress page number on title page: `\thispagestyle{empty}`
+- Reset page counter after title page: `\newpage \setcounter{page}{1}`
 
 ## Abstract and Metadata
 
 ```latex
 \begin{abstract}
-\noindent\singlespacing
-\textbf{Background:} ...
-\textbf{Methods:} ...
-\textbf{Results:} ...
-\textbf{Conclusions:} ...
+\noindent \singlespacing
+Abstract text here.
 \end{abstract}
 
-\vspace{0.5em}
-\noindent \textbf{Trial Registration:} ClinicalTrials.gov NCTXXXXXXX
+\vspace{1em}
 
 \vspace{0.5em}
-\noindent \textbf{MeSH Terms:} Pulmonary Disease, Bronchoscopy, Survival Analysis
-
-\vspace{0.5em}
-\noindent \textbf{Keywords:} pulmonary medicine, interventional pulmonology, cohort study
-
-\vspace{0.5em}
-\noindent \textbf{Word Count:} 2998
+\noindent \textbf{Keywords:} keyword one, keyword two
 ```
 
-Rules:
-- Use a structured abstract by default: Background, Methods, Results, Conclusions
-- Report the study design in the abstract when possible
-- Include registration information when applicable
-- MeSH terms replace legacy field codes in this medical-first workflow
+- Abstract must have `\noindent` and `\singlespacing`
+- Abstract should be 300 words or fewer
+- Journal-required keywords follow the abstract, outside `\begin{abstract}`
+- The entire title page must fit on one page
 
 ## Section Structure
 
-Standard order for most manuscripts:
-1. Introduction
-2. Methods
-3. Results
-4. Discussion
-5. Conclusion (optional)
-
-Methods should usually include:
-- Design and setting
-- Participants / data source
-- Exposure or intervention
-- Outcomes
-- Statistical analysis
-- Ethics / consent / registration
-
-Results should usually include:
-- Participant flow or sample construction
-- Baseline characteristics
-- Main effect estimates with 95% CI
-- Harms / complications when relevant
-- Sensitivity or secondary analyses
+Section order follows `paper-organization.md` §5. Each section uses `\section{}` with `\label{sec:name}`. Subsections use `\subsection{}`.
 
 ## Tables and Figures
 
-- Place tables and figures inline unless the journal requires otherwise
-- Use `threeparttable` for table notes
+- Tables and figures are **collected at the end of `main.tex`** in dedicated TABLES and FIGURES blocks (after the bibliography), NOT inline — see `.claude/rules/paper-organization.md` (house style; it governs all float placement, Table 1, and the table/figure wrappers)
+- **R/Python/Julia-generated tables:** continue exporting bare `tabular` (booktabs rules). Wrap with `threeparttable` in `main.tex`
+- `\captionsetup` handles caption styling globally — no manual `\small` on captions
 - Use `booktabs` rules (`\toprule`, `\midrule`, `\bottomrule`) — never `\hline`
-- Baseline characteristics should appear as a Table 1-style summary
-- Clinical effect tables should favor HR / OR / RR / absolute risk difference with 95% CI
-- Survival analyses should usually include a Kaplan-Meier figure with numbers at risk
-- Randomized trials should usually include a CONSORT flow diagram
-
-## Additional Required Statements
-
-Most medical manuscripts should include dedicated statements for:
-- Ethics approval / IRB / waiver status
-- Informed consent or waiver
-- Trial or protocol registration
-- Funding
-- Conflicts of interest
-- Data sharing / availability
+- Generated `.tex` files contain bare `tabular` only — no `\begin{table}`, `\caption`, or notes
 
 ## Bibliography
 
@@ -160,29 +109,49 @@ Most medical manuscripts should include dedicated statements for:
 \small \printbibliography
 ```
 
-- `\printbibliography` replaces `\bibliography{}` / `\bibliographystyle{}`
-- Compile with `biber`: `xelatex → biber → xelatex → xelatex`
-- Keep the bibliography on a new page
+- `\printbibliography` replaces `\bibliography{}`/`\bibliographystyle{}`
+- Compile with `latexmk` (handles biber passes automatically): `cd paper && latexmk main.tex`
+- Single-spaced or `\small` references
+- New page before references
 
 ## Compilation
 
 ```bash
-cd paper && TEXINPUTS=preambles:$TEXINPUTS xelatex -interaction=nonstopmode main.tex
-BIBINPUTS=..:$BIBINPUTS biber main
-TEXINPUTS=preambles:$TEXINPUTS xelatex -interaction=nonstopmode main.tex
-TEXINPUTS=preambles:$TEXINPUTS xelatex -interaction=nonstopmode main.tex
+# Preferred: latexmk handles multi-pass + biber automatically
+cd paper && latexmk main.tex
+
+# Manual fallback (if latexmk unavailable):
+xelatex main.tex
+biber main
+xelatex main.tex
+xelatex main.tex
 ```
+
+Note: `paper/latexmkrc` configures XeLaTeX mode, TEXINPUTS, and BIBINPUTS. On Overleaf, set compiler to XeLaTeX via Menu — Overleaf reads `latexmkrc` automatically.
 
 ## What the Writer-Critic Checks
 
-The writer-critic deducts points for:
-- Missing structured abstract (-5)
-- Missing MeSH terms, registration, or word count when applicable (-3 each)
-- Missing ethics / consent / conflicts statement when required (-10)
-- Non-IMRAD structure without justification (-5)
-- Reporting only p-values without effect estimate and 95% CI (-5)
-- Missing harms / complications in interventional work (-8)
+**Required (blocking deductions):**
+- Wrong document class or font size (-5)
+- Missing `\doublespacing` in body (-5)
+- Using `natbib` instead of `biblatex` (-3)
+- Missing `fancyhdr` page number setup (-2)
+- `\textbf{}` wrapping `\title{}` (-3)
+- `\and` between authors instead of `\quad` (-3)
+- Repeated affiliation text outside `\thanks{}` (-3)
+- Missing required keywords (-5)
 - `\hline` instead of `booktabs` rules (-3)
-- Undefined references or citations (-15)
+- Missing table notes on any table (-5)
+- Missing figure notes on any figure (-5)
+- `hyperref` not loaded second-to-last (-2)
+- Missing `cleveref` after `hyperref` (-2)
+- Manual `Figure~\ref{}` instead of `\cref{}` (-1 per, max -5)
 - Using `bibtex` instead of `biber` (-3)
-- Failing to identify the relevant reporting guideline (-5)
+
+- Missing `microtype` (-2)
+
+**Recommended (advisory — reported but not deducted):**
+- Missing `lmodern`
+- Non-default citation color
+- Missing `captionsetup`
+- Missing `hidelinks`
