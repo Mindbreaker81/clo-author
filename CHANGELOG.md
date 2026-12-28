@@ -6,6 +6,11 @@ All notable changes to the Clo-Author are documented here.
 
 ---
 
+## Unreleased
+
+- Integrate Joimerus's OpenCode contribution (#2) with the clinical workflow. Generate OpenCode 2 agent permissions and commands from the Claude profiles.
+- Add Pi prompt templates, guard compatibility notices and offline tests for both clients.
+
 ## [26.09] — September 2026
 
 Rebuilt for Opus 5.5 and current Claude Code. Scripts now enforce the gates, so the model no longer does that arithmetic. Hooks that had been failing silently now run, and say so when they break. Rules state goals instead of steps, and load only when relevant. This release also includes the June–August work: the paper house style, `/coherence`, `/deepread`, and `/explain`. Requires Claude Code 2.1.295 or later.
