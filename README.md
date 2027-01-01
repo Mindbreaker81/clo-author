@@ -44,6 +44,24 @@ cd clo-author
 codex
 ```
 
+### With OpenCode 2 or Pi
+
+Run one of these commands from the repository root with your chosen provider configured.
+
+```bash
+opencode
+pi --prompt-template .pi/prompts
+```
+
+Try `/review --reporting quality_reports/demo/bronchoscopy.md` on the fictional example.
+The expected result is a blocked submission because the reference test is incomplete.
+Use synthetic or permitted public data. Review your provider and tool settings before starting.
+
+- **OpenCode** loads 25 subagents and 19 commands. Reviewer profiles deny shell, edits and delegation. The orchestrator can request the roles declared in its Claude profile. Inspect effective settings with `opencode debug agents --standalone`.
+- **Pi** exposes 19 prompt templates. It can read the 25 role profiles under `.claude/agents/` as instructions. A role prompt provides no isolation. Use a separate reviewer when the workflow calls for independent judgment.
+- **Both** inherit the selected provider and model. The project does not start models. Commands `/freeze` and `/careful` explain their limitations because Claude Code hooks do not run in these clients.
+- **Maintenance** requires Python 3.11+ and PyYAML. Run `python3 scripts/sync_clients.py` to regenerate both clients or add `--check` to detect drift. The original `scripts/sync_opencode.sh` entry point also updates Pi. Run `python3 scripts/test_clients.py` before submitting changes.
+
 Then paste a prompt like:
 
 > I am starting a new clinical research project in pulmonary medicine on **[YOUR TOPIC]**.
@@ -189,6 +207,7 @@ Every creator has a paired critic.
 - `/discover`
 - `/strategize`
 - `/analyze`
+- `/systematic-review`
 - `/write`
 - `/review`
 - `/revise`
@@ -275,7 +294,7 @@ These files are **toolchain fixtures, not real project content**. Keep them as r
 
 ## Using with OpenAI Codex
 
-This repo supports both Claude Code and OpenAI Codex. The `.claude/` directory is the **source of truth** — `.codex/` is derived from it.
+This repo supports Claude Code, OpenAI Codex, OpenCode and Pi. The `.claude/` directory is the **source of truth** — `.codex/` is derived from it.
 
 - **Agents:** 25 agents are auto-converted from `.claude/agents/*.md` (YAML frontmatter) to `.codex/agents/*.toml` (TOML). Critics run in `read-only` sandbox; workers in `workspace-write`.
 - **Skills:** `.agents/skills/` contains symlinks to `.claude/skills/*/` — same format (agentskills.io), shared by both tools.
@@ -285,7 +304,7 @@ This repo supports both Claude Code and OpenAI Codex. The `.claude/` directory i
 bash scripts/sync_codex.sh
 ```
 
-See `AGENTS.md` for the full dual-tool support reference and protected files policy.
+See `AGENTS.md` for the client support reference and protected files policy.
 
 ---
 

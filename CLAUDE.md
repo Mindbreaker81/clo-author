@@ -1,4 +1,4 @@
-# CLAUDE.MD -- Pulmonary Medicine Research with Claude Code and Codex
+# CLAUDE.MD -- Pulmonary Medicine Research with Claude Code, Codex, OpenCode and Pi
 
 <!-- HOW TO USE: Replace [BRACKETED PLACEHOLDERS] with your project info.
      Customize Beamer environments for your talk preamble.
